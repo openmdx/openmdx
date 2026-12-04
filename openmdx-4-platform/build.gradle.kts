@@ -59,7 +59,7 @@ dependencies {
 		val flexmarkVersion = "0.64.8"
 		val groovyVersion = "4.0.33"
 		val jdoVersion = "3.1"
-		val jakartaVersion = "10.0.+"
+		val jakartaVersion = "11.0.+"
 		val junitVersion = "5.14.5"
 		val junitPlatformVersion = "1.14.5"
 		val ldapVersion = "2.1.9"
@@ -68,14 +68,12 @@ dependencies {
 		val oracleVersion = "23.26.4.0.0"
 		val postgresVersion = "42.7.15"
 		val radiusVersion = "1.1.3"
-		val servletVersion = "6.1.+"
 		val tomcatVersion = "11.0.29"
 
 		api("com.atomikos:transactions-jta:$atomikosVersion:jakarta")
 		api("com.atomikos:transactions-jdbc:$atomikosVersion:jakarta")
 	    api("com.vladsch.flexmark:flexmark:$flexmarkVersion")
 	    api("jakarta.platform:jakarta.jakartaee-api:$jakartaVersion")
-	    api("jakarta.servlet:jakarta.servlet-api:$servletVersion")
 	    api("javax.cache:cache-api:$cacheVersion")
 	    api("javax.jdo:jdo-api:$jdoVersion")
 		api("org.apache.directory.api:apache-ldap-api:$ldapVersion")

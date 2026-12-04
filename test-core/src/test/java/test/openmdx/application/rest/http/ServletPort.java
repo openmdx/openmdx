@@ -955,6 +955,9 @@ public class ServletPort
                 public void sendRedirect(String location) {
                     throw new UnsupportedOperationException();
                 }
+                public void sendRedirect (String location, int sc, boolean clearBuffer) throws IOException {
+                    throw new UnsupportedOperationException();
+                }
                 public void setDateHeader(String name, long date) {
                     throw new UnsupportedOperationException();
                 }
