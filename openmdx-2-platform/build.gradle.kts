@@ -53,23 +53,23 @@ javaPlatform {
 dependencies {
     constraints {
 
-		val atomikosVersion = "6.0.0"
+		val atomikosVersion = "6.0.1"
 		val bootstrapVersion = "2.21.3"
 		val cacheVersion = "1.1.1"
 		val flexmarkVersion = "0.64.8"
-		val groovyVersion = "3.0.+"
+		val groovyVersion = "3.0.25"
 		val jdoVersion = "3.1"
 		val jakartaVersion = "8.0.+"
-		val junitVersion = "5.14.+"
-		val junitPlatformVersion = "1.14.+"
-		val ldapVersion = "2.1.+"
-		val manifoldVersion = "2026.1.+"
-		val mockitoVersion = "5.21.+"
-		val oracleVersion = "23.26.0.0.0"
-		val postgresVersion = "42.7.+"
-		val radiusVersion = "1.1.+"
+		val junitVersion = "5.14.5"
+		val junitPlatformVersion = "1.14.5"
+		val ldapVersion = "2.1.9"
+		val manifoldVersion = "2026.1.16"
+		val mockitoVersion = "4.11.0"
+		val oracleVersion = "23.26.4.0.0"
+		val postgresVersion = "42.7.15"
+		val radiusVersion = "1.1.3"
 		val servletVersion = "4.0.+"
-		val tomcatVersion = "9.0.+"
+		val tomcatVersion = "9.0.124"
 
 		api("com.atomikos:transactions-jta:$atomikosVersion")
 		api("com.atomikos:transactions-jdbc:$atomikosVersion")

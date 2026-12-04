@@ -60,7 +60,6 @@ abstract class ArchiveTask : Jar() {
 		env.load(FileInputStream(File(getProject().getRootDir(), "build.properties")))
 	}
 
-	@Internal var projectDir = project.projectDir
 	@Internal var buildDirAsFile = project.layout.buildDirectory.asFile.get()
 
 	@Input var projectImplementationVersion: String
