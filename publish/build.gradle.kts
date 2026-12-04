@@ -89,9 +89,9 @@ publishing {
     publications {
         create<MavenPublication>("openmdxSystem") {
             artifactId = "openmdx-system"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-system.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-system-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-system-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-system.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-system-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-system-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-system")
                 description.set("openMDX/System Library")
@@ -123,9 +123,9 @@ publishing {
         }
         create<MavenPublication>("openmdxBase") {
             artifactId = "openmdx-base"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-base.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-base-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-base-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-base.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/core/lib/openmdx-base-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-base-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-base")
                 description.set("openMDX/Base Library")
@@ -157,9 +157,9 @@ publishing {
         }
         create<MavenPublication>("openmdxBaseModels") {
             artifactId = "openmdx-base-models"
-            artifact(project.artifacts.add("archives", File("${rootDir}/core/build/openmdx-${projectFlavour}/generated/sources/model/openmdx-core.openmdx-emf.zip")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-base-models-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-base-models-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/core/build/openmdx-${projectFlavour}/generated/sources/model/openmdx-core.openmdx-emf.zip"))
+            artifact(File("$projectDir/src/main/maven/openmdx-base-models-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-base-models-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-base-models")
                 description.set("openMDX/Base Models Library")
@@ -191,9 +191,9 @@ publishing {
         }
         create<MavenPublication>("openmdxSecurity") {
             artifactId = "openmdx-security"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-security.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-security-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-security-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-security.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-security-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-security-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-security")
                 description.set("openMDX/Security Library")
@@ -225,9 +225,9 @@ publishing {
         }
         create<MavenPublication>("openmdxSecurityModels") {
             artifactId = "openmdx-security-models"
-            artifact(project.artifacts.add("archives", File("${rootDir}/security/build/openmdx-${projectFlavour}/generated/sources/model/openmdx-security.openmdx-emf.zip")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-security-models-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-security-models-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/security/build/openmdx-${projectFlavour}/generated/sources/model/openmdx-security.openmdx-emf.zip"))
+            artifact(File("$projectDir/src/main/maven/openmdx-security-models-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-security-models-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-security-models")
                 description.set("openMDX/Security Models Library")
@@ -259,9 +259,9 @@ publishing {
         }
         create<MavenPublication>("openmdxAuthentication") {
             artifactId = "openmdx-authentication"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-authentication.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-authentication-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-authentication-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-authentication.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-authentication-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-authentication-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-authentication")
                 description.set("openMDX/Authentication Library")
@@ -293,9 +293,9 @@ publishing {
         }
         create<MavenPublication>("openmdxLdap") {
             artifactId = "openmdx-ldap"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-ldap.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-ldap-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-ldap-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-ldap.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-ldap-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-ldap-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-ldap")
                 description.set("openMDX/Ldap Library")
@@ -327,9 +327,9 @@ publishing {
         }
         create<MavenPublication>("openmdxPki") {
             artifactId = "openmdx-pki"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-pki.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-pki-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-pki-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-pki.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-pki-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-pki-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-pki")
                 description.set("openMDX/Pki Library")
@@ -361,9 +361,9 @@ publishing {
         }
         create<MavenPublication>("openmdxRadius") {
             artifactId = "openmdx-radius"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-radius.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-radius-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-radius-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-radius.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-radius-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-radius-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-radius")
                 description.set("openMDX/Radius Library")
@@ -395,9 +395,9 @@ publishing {
         }
         create<MavenPublication>("openmdxResource") {
             artifactId = "openmdx-resource"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-resource.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-resource-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-resource-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-resource.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/security/lib/openmdx-resource-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-resource-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-resource")
                 description.set("openMDX/Resource Library")
@@ -429,9 +429,9 @@ publishing {
         }
         create<MavenPublication>("openmdxClient") {
             artifactId = "openmdx-client"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-client.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-client-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-client-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-client.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-client-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-client-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-client")
                 description.set("openMDX/Client Library")
@@ -464,21 +464,9 @@ publishing {
         if(runtimeCompatibility.isJava8()) {
             create<MavenPublication>("openmdxDalvik") {
                 artifactId = "openmdx-dalvik"
-                artifact(
-                    project.artifacts.add(
-                        "archives",
-                        File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-dalvik.jar")
-                    ) { type = "jar" })
-                artifact(
-                    project.artifacts.add(
-                        "archives",
-                        File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-dalvik-sources.jar")
-                    ) { type = "jar"; classifier = "sources" })
-                artifact(
-                    project.artifacts.add(
-                        "archives",
-                        File("$projectDir/src/main/maven/openmdx-dalvik-javadoc.jar")
-                    ) { type = "jar"; classifier = "javadoc" })
+                artifact(File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-dalvik.jar"))
+                artifact(File("${rootDir}/build/openmdx-${projectFlavour}/client/lib/openmdx-dalvik-sources.jar")) { classifier = "sources" }
+                artifact(File("$projectDir/src/main/maven/openmdx-dalvik-javadoc.jar")) { classifier = "javadoc" }
                 pom {
                     name.set("openmdx-dalvik")
                     description.set("openMDX/Dalvik Library")
@@ -511,9 +499,9 @@ publishing {
         }
         create<MavenPublication>("openmdxPortal") {
             artifactId = "openmdx-portal"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/portal/lib/openmdx-portal.jar")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/portal/lib/openmdx-portal-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-portal-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/portal/lib/openmdx-portal.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/portal/lib/openmdx-portal-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-portal-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-portal")
                 description.set("openMDX/Portal Library")
@@ -545,9 +533,9 @@ publishing {
         }
         create<MavenPublication>("openmdxPortalModels") {
             artifactId = "openmdx-portal-models"
-            artifact(project.artifacts.add("archives", File("${rootDir}/portal/build/openmdx-${projectFlavour}/generated/sources/model/openmdx-portal.openmdx-emf.zip")) { type = "jar" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-portal-models-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-portal-models-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/portal/build/openmdx-${projectFlavour}/generated/sources/model/openmdx-portal.openmdx-emf.zip"))
+            artifact(File("$projectDir/src/main/maven/openmdx-portal-models-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-portal-models-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-portal-models")
                 description.set("openMDX/Portal Models Library")
@@ -579,9 +567,9 @@ publishing {
         }
         create<MavenPublication>("openmdxInspector") {
             artifactId = "openmdx-inspector"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/portal/deployment-unit/openmdx-inspector.war")) { type = "war" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-inspector-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/openmdx-inspector-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/portal/deployment-unit/openmdx-inspector.war"))
+            artifact(File("$projectDir/src/main/maven/openmdx-inspector-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/openmdx-inspector-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("openmdx-inspector")
                 description.set("openMDX/Inspector Library")
@@ -613,9 +601,9 @@ publishing {
         }
         create<MavenPublication>("openmdxCatalina") {
             artifactId = "catalina-openmdx"
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/tomcat/lib/catalina-openmdx.jar")) { type = "war" })
-            artifact(project.artifacts.add("archives", File("${rootDir}/build/openmdx-${projectFlavour}/tomcat/lib/catalina-openmdx-sources.jar")) { type = "jar"; classifier = "sources" })
-            artifact(project.artifacts.add("archives", File("$projectDir/src/main/maven/catalina-openmdx-javadoc.jar")) { type = "jar"; classifier = "javadoc" })
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/tomcat/lib/catalina-openmdx.jar"))
+            artifact(File("${rootDir}/build/openmdx-${projectFlavour}/tomcat/lib/catalina-openmdx-sources.jar")) { classifier = "sources" }
+            artifact(File("$projectDir/src/main/maven/catalina-openmdx-javadoc.jar")) { classifier = "javadoc" }
             pom {
                 name.set("catalina-openmdx")
                 description.set("openMDX/Catalina Library")

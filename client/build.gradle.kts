@@ -42,6 +42,8 @@
  * This product includes software developed by other organizations as
  * listed in the NOTICE file.
  */
+import java.nio.file.Files
+
 plugins {
     java
     `java-library`
@@ -53,6 +55,15 @@ val projectFlavour = project.extra["projectFlavour"] as String
 val projectSpecificationVersion = project.extra["projectSpecificationVersion"] as String
 val projectMaintenanceVersion = project.extra["projectMaintenanceVersion"] as String
 val runtimeCompatibility = project.extra["runtimeCompatibility"] as JavaVersion
+
+val coreMofProperties = zipTree(
+    File(rootDir, "build/openmdx-${projectFlavour}/core/lib/openmdx-base.jar")
+).matching { include("META-INF/openmdxmof.properties") }
+val securityMofProperties = zipTree(
+    File(rootDir, "build/openmdx-${projectFlavour}/security/lib/openmdx-security.jar")
+).matching { include("META-INF/openmdxmof.properties") }
+val mainMofProperties = layout.buildDirectory.file("resources/main/META-INF/openmdxmof.properties")
+val dalvikMofProperties = layout.buildDirectory.file("resources/dalvik/org/openmdx/dalvik/metainf/openmdxmof.properties")
 
 if (runtimeCompatibility.isJava8() && System.getenv("JRE_18") == null) {
     throw GradleException(
@@ -72,12 +83,8 @@ eclipse {
     }
 }
 
-fun touch(file: File) {
-    ant.withGroovyBuilder { "touch"("file" to file, "mkdirs" to true) }
-}
-
 project.configurations.maybeCreate("jakartaeeApi")
-val jakartaeeApi by configurations
+val jakartaeeApi = configurations.getByName("jakartaeeApi")
 
 java {
     sourceSets {
@@ -189,28 +196,10 @@ tasks {
             ":security:openmdx-security.jar"
         )
         doFirst {
-            val f = file(layout.buildDirectory.dir("resources/main/META-INF/openmdxmof.properties"))
-            touch(f)
-            f.writeText(
-                zipTree(
-                    File(
-                        project.rootDir,
-                        "build/openmdx-${projectFlavour}/core/lib/openmdx-base.jar"
-                    )
-                ).matching {
-                    include("META-INF/openmdxmof.properties")
-                }.singleFile.readText()
-            )
-            f.appendText(
-                zipTree(
-                    File(
-                        project.rootDir,
-                        "build/openmdx-${projectFlavour}/security/lib/openmdx-security.jar"
-                    )
-                ).matching {
-                    include("META-INF/openmdxmof.properties")
-                }.singleFile.readText()
-            )
+            val f = mainMofProperties.get().asFile
+            Files.createDirectories(f.parentFile.toPath())
+            f.writeText(coreMofProperties.singleFile.readText())
+            f.appendText(securityMofProperties.singleFile.readText())
         }
     }
 
@@ -226,28 +215,10 @@ tasks {
             ":security:openmdx-security.jar"
         )
         doFirst {
-            val f = file(layout.buildDirectory.dir("resources/dalvik/org/openmdx/dalvik/metainf/openmdxmof.properties"))
-            touch(f)
-            f.writeText(
-                zipTree(
-                    File(
-                        project.rootDir,
-                        "build/openmdx-${projectFlavour}/core/lib/openmdx-base.jar"
-                    )
-                ).matching {
-                    include("META-INF/openmdxmof.properties")
-                }.singleFile.readText()
-            )
-            f.appendText(
-                zipTree(
-                    File(
-                        project.rootDir,
-                        "build/openmdx-${projectFlavour}/security/lib/openmdx-security.jar"
-                    )
-                ).matching {
-                    include("META-INF/openmdxmof.properties")
-                }.singleFile.readText()
-            )
+            val f = dalvikMofProperties.get().asFile
+            Files.createDirectories(f.parentFile.toPath())
+            f.writeText(coreMofProperties.singleFile.readText())
+            f.appendText(securityMofProperties.singleFile.readText())
         }
     }
 

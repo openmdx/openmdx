@@ -66,12 +66,8 @@ eclipse {
     }
 }
 
-fun touch(file: File) {
-	ant.withGroovyBuilder { "touch"("file" to file, "mkdirs" to true) }
-}
-
 project.configurations.maybeCreate("openmdxBootstrap")
-val openmdxBootstrap by configurations
+val openmdxBootstrap = configurations.getByName("openmdxBootstrap")
 
 dependencies {
     val projectPlatform = ":openmdx-${projectFlavour}-platform"
@@ -80,10 +76,10 @@ dependencies {
     implementation(platform(project(projectPlatform)))
     implementation("jakarta.platform:jakarta.jakartaee-api")
     if(runtimeCompatibility.isJava8()) {
-        implementation(group= "javax.jdo", name = "jdo-api")
+        implementation("javax.jdo:jdo-api")
         openmdxBootstrap("jakarta.resource:jakarta.resource-api:2.1.0")
     } else {
-        implementation(group= "javax.jdo", name = "jdo-api"){
+        implementation("javax.jdo:jdo-api"){
             exclude(group = "javax.transaction", module = "transaction-api")
         }
     }
@@ -98,13 +94,13 @@ dependencies {
     testRuntimeOnly("org.postgresql:postgresql")
     testRuntimeOnly("jakarta.servlet:jakarta.servlet-api")
 	if(runtimeCompatibility.isJava8()) {
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jta")
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jdbc")
-        testRuntimeOnly(group = "com.oracle.database.jdbc", name = "ojdbc8")
+		testRuntimeOnly("com.atomikos:transactions-jta")
+		testRuntimeOnly("com.atomikos:transactions-jdbc")
+        testRuntimeOnly("com.oracle.database.jdbc:ojdbc8")
 	} else {
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jta", classifier = "jakarta")
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jdbc", classifier = "jakarta")
-        testRuntimeOnly(group = "com.oracle.database.jdbc", name = "ojdbc17")
+		testRuntimeOnly("com.atomikos:transactions-jta::jakarta")
+		testRuntimeOnly("com.atomikos:transactions-jdbc::jakarta")
+        testRuntimeOnly("com.oracle.database.jdbc:ojdbc17")
 	}
     // manifold preprocessor
     compileOnly("systems.manifold:manifold-preprocessor")
@@ -202,25 +198,7 @@ tasks.register<org.openmdx.gradle.GenerateModelsTask>("generate-model") {
 		"--format=mof1",            
 		"%"
 	)
-    doFirst {
-    }
-    doLast {
-        copy {
-            from(
-                zipTree(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
-            )
-            into(layout.buildDirectory.dir("generated/sources/java/main"))
-            include(
-                "**/*.java"
-            )
-        }
-        copy {
-            from(
-                zipTree(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}.openmdx-xmi.zip"))
-            )
-            into(layout.buildDirectory.dir("generated/resources/main"))
-        }
-    }
+    extractXmiResources = true
 }
 
 tasks.compileJava {

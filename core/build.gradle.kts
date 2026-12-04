@@ -42,6 +42,8 @@
  * This product includes software developed by other organizations as
  * listed in the NOTICE file.
  */
+import java.nio.file.Files
+
 plugins {
 	java
 	`java-library`
@@ -63,10 +65,6 @@ eclipse {
     	targetCompatibility = runtimeCompatibility
     	javaRuntimeName = "JavaSE-${runtimeCompatibility.majorVersion}"
     }
-}
-
-fun touch(file: File) {
-	ant.withGroovyBuilder { "touch"("file" to file, "mkdirs" to true) }
 }
 
 fun getVersionClass(packageName: String): String {
@@ -152,10 +150,10 @@ project.configurations.maybeCreate("openmdxBase")
 project.configurations.maybeCreate("openmdxBootstrap")
 project.configurations.maybeCreate("jdoApi")
 project.configurations.maybeCreate("cacheApi")
-val openmdxBase by configurations
-val openmdxBootstrap by configurations
-val jdoApi by configurations
-val cacheApi by configurations
+val openmdxBase = configurations.getByName("openmdxBase")
+val openmdxBootstrap = configurations.getByName("openmdxBootstrap")
+val jdoApi = configurations.getByName("jdoApi")
+val cacheApi = configurations.getByName("cacheApi")
 
 dependencies {
     val projectPlatform = ":openmdx-${projectFlavour}-platform"
@@ -165,16 +163,16 @@ dependencies {
     implementation("javax.cache:cache-api")
 	implementation("com.vladsch.flexmark:flexmark")
 	if(runtimeCompatibility.isJava8()) {
-		implementation(group= "javax.jdo", name = "jdo-api")
-		implementation(group = "com.atomikos", name = "transactions-jta")
-		implementation(group = "com.atomikos", name = "transactions-jdbc")
+		implementation("javax.jdo:jdo-api")
+		implementation("com.atomikos:transactions-jta")
+		implementation("com.atomikos:transactions-jdbc")
 		openmdxBootstrap("jakarta.resource:jakarta.resource-api:2.1.0")
 	} else {
-		implementation(group= "javax.jdo", name = "jdo-api") {
+		implementation("javax.jdo:jdo-api") {
 			exclude(group = "javax.transaction", module = "transaction-api")
 		}
-		implementation(group = "com.atomikos", name = "transactions-jta", classifier = "jakarta")
-		implementation(group = "com.atomikos", name = "transactions-jdbc", classifier = "jakarta")
+		implementation("com.atomikos:transactions-jta::jakarta")
+		implementation("com.atomikos:transactions-jdbc::jakarta")
 	}
     // Test
     testImplementation("org.junit.jupiter:junit-jupiter-api")
@@ -197,9 +195,9 @@ dependencies {
     // jdo-api
     jdoApi(platform(project(projectPlatform)))
 	if(runtimeCompatibility.isJava8()) {
-		jdoApi(group= "javax.jdo", name = "jdo-api")
+		jdoApi("javax.jdo:jdo-api")
 	} else {
-		jdoApi(group= "javax.jdo", name = "jdo-api") {
+		jdoApi("javax.jdo:jdo-api") {
 			exclude(group = "javax.transaction", module = "transaction-api")
 		}
 	}
@@ -284,44 +282,20 @@ tasks {
 	named("processResources", Copy::class.java) { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 	named("processTestResources", Copy::class.java) { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 
+	val prepareModelBootstrap = register<Sync>("prepare-model-bootstrap") {
+	    from({ zipTree(openmdxBase.singleFile) })
+	    into(layout.buildDirectory.dir("generated/classes/openmdxBootstrap"))
+	}
+
 	register<org.openmdx.gradle.GenerateModelsTask>("generate-model") {
+	    dependsOn(prepareModelBootstrap)
 	    inputs.dir("$projectDir/src/model/emf")
 	    inputs.dir("$projectDir/src/main/resources")
 	    outputs.file(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
 	    outputs.file(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}.openmdx-xmi.zip"))
 	    classpath = configurations["openmdxBootstrap"]
-	    doFirst {
-	        project.copy {
-	            from(project.zipTree(project.configurations.getByName("openmdxBase").singleFile))
-	            into(layout.buildDirectory.dir("generated/classes/openmdxBootstrap"))
-	        }
-	    }
-	    doLast {
-	        copy {
-	            from(
-	                zipTree(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
-	            )
-	            into(layout.buildDirectory.dir("generated/sources/java/main"))
-	            include(
-	                "**/*.java"
-	            )
-	        }
-	        copy {
-	            from(
-	                zipTree(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}.openmdx-xmi.zip"))
-	            )
-	            into(layout.buildDirectory.dir("generated/resources/main"))
-	        }
-	        copy {
-	            from(
-	                zipTree(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
-	            )
-	            into(layout.buildDirectory.dir("generated/resources/main"))
-	            include(
-	                "**/openmdxorm.properties"
-	            )
-	        }
-	    }
+	    extractXmiResources = true
+	    extractOrmProperties = true
 	}
 	test {
 	    useJUnitPlatform()
@@ -351,11 +325,11 @@ tasks {
 			f.writeText(getVersionClass("org.openmdx.base"))
 	    	// application/Version
 	        f = file(layout.buildDirectory.dir("generated/sources/java/main/org/openmdx/application/Version.java"))
-	        touch(f)
+	        Files.createDirectories(f.parentFile.toPath())
 	        f.writeText(getVersionClass("org.openmdx.application"))
 	        // system/Version
 	        f = file(layout.buildDirectory.dir("generated/sources/java/main/org/openmdx/system/Version.java"))
-	        touch(f)
+	        Files.createDirectories(f.parentFile.toPath())
 	        f.writeText(getVersionClass("org.openmdx.system"))
 	    }
 	}

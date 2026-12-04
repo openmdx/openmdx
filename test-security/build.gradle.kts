@@ -66,12 +66,8 @@ eclipse {
     }
 }
 
-fun touch(file: File) {
-	ant.withGroovyBuilder { "touch"("file" to file, "mkdirs" to true) }
-}
-
 project.configurations.maybeCreate("openmdxBootstrap")
-val openmdxBootstrap by configurations
+val openmdxBootstrap = configurations.getByName("openmdxBootstrap")
 
 dependencies {
     val projectPlatform = ":openmdx-${projectFlavour}-platform"
@@ -95,12 +91,12 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 	if(runtimeCompatibility.isJava8()) {
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jta")
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jdbc")
+		testRuntimeOnly("com.atomikos:transactions-jta")
+		testRuntimeOnly("com.atomikos:transactions-jdbc")
         openmdxBootstrap("jakarta.resource:jakarta.resource-api:2.1.0")
     } else {
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jta", classifier = "jakarta")
-		testRuntimeOnly(group = "com.atomikos", name = "transactions-jdbc", classifier = "jakarta")
+		testRuntimeOnly("com.atomikos:transactions-jta::jakarta")
+		testRuntimeOnly("com.atomikos:transactions-jdbc::jakarta")
 	}
     // openmdxBootstrap
     openmdxBootstrap(project(":core"))

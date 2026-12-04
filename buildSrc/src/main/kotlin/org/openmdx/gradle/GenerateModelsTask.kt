@@ -44,17 +44,41 @@
  */
 package org.openmdx.gradle
 
-import org.gradle.api.tasks.JavaExec
+import org.gradle.api.file.ArchiveOperations
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.tasks.Input
-import org.gradle.kotlin.dsl.withGroovyBuilder
+import org.gradle.api.tasks.JavaExec
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+import javax.inject.Inject
 
 abstract class GenerateModelsTask : JavaExec() {
 
-	@Input
+	@get:Input
     val generateFlavour = if (project.hasProperty("flavour")) project.property("flavour") else "4"
-    
+
+	@get:Inject
+	abstract val fileSystemOperations: FileSystemOperations
+
+	@get:Inject
+	abstract val archiveOperations: ArchiveOperations
+
+	@get:Input
+	var extractXmiResources = false
+
+	@get:Input
+	var extractOrmProperties = false
+
 	init {
+		val projectName = project.name
+		val buildDirectory = project.layout.buildDirectory
+		val modelZip = buildDirectory.file("generated/sources/model/openmdx-$projectName-models.zip")
+		val xmiZip = buildDirectory.file("generated/sources/model/openmdx-$projectName.openmdx-xmi.zip")
+		val emfZip = buildDirectory.file("generated/sources/model/openmdx-$projectName.openmdx-emf.zip")
+		val emfFiles = project.fileTree("src/model/emf")
+		outputs.file(emfZip)
 		mainClass.set("org.openmdx.application.mof.externalizer.xmi.XMIExternalizer")
 		args = listOf(
 		    "--flavour=${generateFlavour}",
@@ -78,45 +102,63 @@ abstract class GenerateModelsTask : JavaExec() {
 			"%"
 		)
 		doLast {
-			ant.withGroovyBuilder {
-				"zip"(
-					"destfile" to project.layout.buildDirectory.file("generated/sources/model/openmdx-${project.getName()}.openmdx-xmi.zip").get().asFile
-				) {
-					"zipfileset"(
-						"src" to project.layout.buildDirectory.file("generated/sources/model/openmdx-${project.getName()}-models.zip").get().asFile,
-					) {
-						"include"("name" to "**/*.xsd")
-						"include"("name" to "**/*.xml")
-						"include"("name" to "**/*.wbxml")
+			ZipFile(modelZip.get().asFile).use { source ->
+				ZipOutputStream(xmiZip.get().asFile.outputStream().buffered()).use { target ->
+					val directories = mutableSetOf<String>()
+					source.entries().asSequence().filter {
+						!it.isDirectory && (it.name.endsWith(".xsd") || it.name.endsWith(".xml") || it.name.endsWith(".wbxml"))
+					}.forEach { entry ->
+						var position = entry.name.indexOf('/')
+						while (position >= 0) {
+							val directory = entry.name.substring(0, position + 1)
+							if (directories.add(directory)) {
+								target.putNextEntry(ZipEntry(directory))
+								target.closeEntry()
+							}
+							position = entry.name.indexOf('/', position + 1)
+						}
+						target.putNextEntry(ZipEntry(entry.name).apply { time = entry.time })
+						source.getInputStream(entry).use { it.copyTo(target) }
+						target.closeEntry()
 					}
 				}
 			}
-			ant.withGroovyBuilder {
-				"zip"(
-					"destfile" to project.layout.buildDirectory.file("generated/sources/model/openmdx-${project.getName()}.openmdx-emf.zip").get().asFile,
-					"basedir" to File(project.getProjectDir(), "src/model/emf")
-				)
-			}
-			project.copy {
-				from(project.zipTree(project.layout.buildDirectory.dir("generated/sources/model/openmdx-${project.getName()}-models.zip"))) {
-					include("META-INF/") 
+			ZipOutputStream(emfZip.get().asFile.outputStream().buffered()).use { target ->
+				emfFiles.visit {
+					val entryName = relativePath.pathString + if (isDirectory) "/" else ""
+					target.putNextEntry(ZipEntry(entryName).apply { time = lastModified })
+					if (!isDirectory) file.inputStream().use { it.copyTo(target) }
+					target.closeEntry()
 				}
-				into(project.layout.buildDirectory.dir("resources/main"))
 			}
-			project.copy {
-				from(project.zipTree(project.layout.buildDirectory.dir("generated/sources/model/openmdx-${project.getName()}-models.zip"))) {
-					include("**/*.html") 
-					include("style-sheet.css") 
-					include("*.png") 
-					include("*.svg") 
-				}
-				into(project.layout.buildDirectory.dir("pimdoc"))
+			val models = archiveOperations.zipTree(modelZip)
+			fileSystemOperations.copy {
+				from(models) { include("META-INF/") }
+				into(buildDirectory.dir("resources/main"))
 			}
-			project.copy {
-				from(project.zipTree(project.layout.buildDirectory.dir("generated/sources/model/openmdx-${project.getName()}-models.zip"))) {
-					include("**/*.dot")
+			fileSystemOperations.copy {
+				from(models) { include("**/*.html", "style-sheet.css", "*.png", "*.svg") }
+				into(buildDirectory.dir("pimdoc"))
+			}
+			fileSystemOperations.copy {
+				from(models) { include("**/*.dot") }
+				into(buildDirectory.dir("generated/sources/dot"))
+			}
+			fileSystemOperations.copy {
+				from(models) { include("**/*.java") }
+				into(buildDirectory.dir("generated/sources/java/main"))
+			}
+			if (extractXmiResources) {
+				fileSystemOperations.copy {
+					from(archiveOperations.zipTree(xmiZip))
+					into(buildDirectory.dir("generated/resources/main"))
 				}
-				into(project.layout.buildDirectory.dir("generated/sources/dot"))
+			}
+			if (extractOrmProperties) {
+				fileSystemOperations.copy {
+					from(models) { include("**/openmdxorm.properties") }
+					into(buildDirectory.dir("generated/resources/main"))
+				}
 			}
 		}
 	}

@@ -66,12 +66,8 @@ eclipse {
 	}
 }
 
-fun touch(file: File) {
-	ant.withGroovyBuilder { "touch"("file" to file, "mkdirs" to true) }
-}
-
 project.configurations.maybeCreate("openmdxBootstrap")
-val openmdxBootstrap by configurations
+val openmdxBootstrap = configurations.getByName("openmdxBootstrap")
 
 dependencies {
 	val projectPlatform = ":openmdx-${projectFlavour}-platform"
@@ -80,9 +76,9 @@ dependencies {
 	implementation(platform(project(projectPlatform)))
     implementation("jakarta.platform:jakarta.jakartaee-api")
 	if(runtimeCompatibility.isJava8()) {
-		implementation(group= "javax.jdo", name = "jdo-api")
+		implementation("javax.jdo:jdo-api")
 	} else {
-		implementation(group= "javax.jdo", name = "jdo-api"){
+		implementation("javax.jdo:jdo-api"){
 			exclude(group = "javax.transaction", module = "transaction-api")
 		}
 	}
@@ -166,19 +162,6 @@ tasks {
 	    outputs.file(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
 	    outputs.file(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}.openmdx-xmi.zip"))
 	    classpath = configurations["openmdxBootstrap"]
-	    doFirst {
-	    }
-	    doLast {
-	        copy {
-	            from(
-	                zipTree(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
-	            )
-	            into(layout.buildDirectory.dir("generated/sources/java/main"))
-	            include(
-	                "**/*.java"
-	            )
-	        }
-	    }
 	}
 	compileJava {
 	    dependsOn("generate-model")

@@ -43,6 +43,10 @@
  * listed in the NOTICE file.
  */
 
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.FileTime
+
 plugins {
 	java
 	`java-library`
@@ -67,11 +71,16 @@ eclipse {
 }
 
 fun touch(file: File) {
-	ant.withGroovyBuilder { "touch"("file" to file, "mkdirs" to true) }
+	val path = file.toPath()
+	Files.createDirectories(path.parent)
+	Files.newByteChannel(
+		path, StandardOpenOption.CREATE, StandardOpenOption.WRITE
+	).close()
+	Files.setLastModifiedTime(path, FileTime.fromMillis(System.currentTimeMillis()))
 }
 
 project.configurations.maybeCreate("openmdxBootstrap")
-val openmdxBootstrap by configurations
+val openmdxBootstrap = configurations.getByName("openmdxBootstrap")
 
 dependencies {
 	val projectPlatform = ":openmdx-${projectFlavour}-platform"
@@ -80,10 +89,10 @@ dependencies {
 	implementation(project(":core"))
 	implementation("jakarta.platform:jakarta.jakartaee-api")
 	if(runtimeCompatibility.isJava8()) {
-		implementation(group= "javax.jdo", name = "jdo-api")
+		implementation("javax.jdo:jdo-api")
 		implementation("org.codehaus.groovy:groovy")
 	} else {
-		implementation(group= "javax.jdo", name = "jdo-api"){
+		implementation("javax.jdo:jdo-api"){
 			exclude(group = "javax.transaction", module = "transaction-api")
 		}
 		implementation("org.apache.groovy:groovy")
@@ -148,19 +157,6 @@ tasks {
 	    outputs.file(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
 	    outputs.file(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}.openmdx-xmi.zip"))
 	    classpath = configurations["openmdxBootstrap"]
-	    doFirst {
-	    }
-	    doLast {
-	        copy {
-	            from(
-	                zipTree(layout.buildDirectory.dir("generated/sources/model/openmdx-${project.name}-models.zip"))
-	            )
-	            into(layout.buildDirectory.dir("generated/sources/java/main"))
-	            include(
-	                "**/*.java"
-	            )
-	        }
-	    }
 	}
 
 	val buildDirAsFile = layout.buildDirectory.asFile.get()

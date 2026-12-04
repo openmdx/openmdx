@@ -66,12 +66,8 @@ eclipse {
 	}
 }
 
-fun touch(file: File) {
-	ant.withGroovyBuilder { "touch"("file" to file, "mkdirs" to true) }
-}
-
 project.configurations.maybeCreate("openmdxBootstrap")
-val openmdxBootstrap by configurations
+val openmdxBootstrap = configurations.getByName("openmdxBootstrap")
 
 dependencies {
 	val projectPlatform = ":openmdx-${projectFlavour}-platform"
