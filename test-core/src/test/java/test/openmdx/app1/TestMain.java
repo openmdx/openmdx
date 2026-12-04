@@ -2409,9 +2409,12 @@ public class TestMain {
                     PersistenceManagerFactory persistenceManagerFactory = super.entityManager
                         .getPersistenceManagerFactory();
                     PersistenceManager persistenceManager1 = persistenceManagerFactory.getPersistenceManager();
+                    PersistenceManager persistenceManager2 = persistenceManagerFactory.getPersistenceManager();
                     assertEquals(Constants.TX_REPEATABLE_READ, persistenceManagerFactory.getTransactionIsolationLevel(), "Transaction Isolation Level");
+                    Person person2 = (Person) persistenceManager2.getObjectById(personId);
+                    final #if CLASSIC_CHRONO_TYPES Date #else Instant #endif transactionTime1 = person2.getModifiedAt();
+                    assertNotNull(transactionTime1, "Person must have a modification time");
                     {
-                        final #if CLASSIC_CHRONO_TYPES Date #else Instant #endif transactionTime1 = ChronoTypes.ofEpochMilliseconds(System.currentTimeMillis() - 20L);
                         UserObjects.setTransactionTime(persistenceManager1, new Factory<#if CLASSIC_CHRONO_TYPES Date #else Instant #endif >() {
                             public #if CLASSIC_CHRONO_TYPES Date #else Instant #endif instantiate() {
                                 return transactionTime1;
@@ -2422,10 +2425,8 @@ public class TestMain {
                             }
                         });
                     }
-                    PersistenceManager persistenceManager2 = super.entityManager.getPersistenceManagerFactory()
-                        .getPersistenceManager();
                     {
-                        final #if CLASSIC_CHRONO_TYPES Date #else Instant #endif transactionTime2 = ChronoTypes.ofEpochMilliseconds(System.currentTimeMillis() - 10L);
+                        final #if CLASSIC_CHRONO_TYPES Date #else Instant #endif transactionTime2 = ChronoTypes.ofEpochMilliseconds(ChronoTypes.getEpochMilliseconds(transactionTime1) + 1L);
                         UserObjects.setTransactionTime(persistenceManager2, new Factory<#if CLASSIC_CHRONO_TYPES Date #else Instant #endif >() {
                             public #if CLASSIC_CHRONO_TYPES Date #else Instant #endif instantiate() {
                                 return transactionTime2;
@@ -2438,9 +2439,9 @@ public class TestMain {
                     }
                     {
                         PersistenceHelper.currentUnitOfWork(persistenceManager2).begin();
-                        Person person2 = (Person) persistenceManager2.getObjectById(personId);
                         person2.getGivenName().add("Maria");
                         PersistenceHelper.currentUnitOfWork(persistenceManager2).commit();
+                        assertTrue(ChronoTypes.isAfter(person2.getModifiedAt(), transactionTime1), "The second transaction must advance the modification time");
                     }
                     if (this instanceof AbstractLocalConnectionTest) {
                         if (isBackedUpByStandardDB()) {
