@@ -1523,47 +1523,36 @@ public class RefQuery_1 implements RefQuery_1_0 {
         ModelElement_1_0 featureDef
     ) {
         try {
-            String qualifiedName = featureDef.getQualifiedName();
-            String name = featureDef.getName();
-            Model_1_0 model = featureDef.getModel();
-            ModelElement_1_0 typeDef = model.getElementType(
-                featureDef);
-            String typeName = typeDef.getQualifiedName();
+            final String qualifiedName = featureDef.getQualifiedName();
+            final String name = featureDef.getName();
+            final Model_1_0 model = featureDef.getModel();
+            final ModelElement_1_0 typeDef = model.getElementType(featureDef);
+            final String typeName = typeDef.getQualifiedName();
             if (model.isPrimitiveType(typeDef)) {
-                return PrimitiveTypes.BOOLEAN.equals(typeName) ? new RefBooleanTypePredicate(
-                    quantifier,
-                    qualifiedName) : PrimitiveTypes.STRING.equals(typeName) ? new RefStringTypePredicate(
-                        quantifier,
-                        qualifiedName)
-                        : PrimitiveTypes.DATETIME.equals(typeName) ? new RefComparableTypePredicate<#if CLASSIC_CHRONO_TYPES java.util.Date #else java.time.Instant#endif>(
-                            quantifier,
-                            qualifiedName)
-                            : PrimitiveTypes.DECIMAL.equals(typeName) ? new RefComparableTypePredicate<BigDecimal>(
-                                quantifier,
-                                qualifiedName)
-                                : PrimitiveTypes.INTEGER.equals(typeName) ? new RefComparableTypePredicate<BigInteger>(
-                                    quantifier,
-                                    qualifiedName)
-                                    : PrimitiveTypes.LONG.equals(typeName) ? new RefComparableTypePredicate<Long>(
-                                        quantifier,
-                                        qualifiedName)
-                                        : PrimitiveTypes.SHORT.equals(typeName) ? new RefComparableTypePredicate<Short>(
-                                            quantifier,
-                                            qualifiedName)
-                                            : PrimitiveTypes.DATE.equals(typeName)
-                                                ? new RefPartiallyOrderedTypePredicate<#if CLASSIC_CHRONO_TYPES javax.xml.datatype.XMLGregorianCalendar #else RefComparableTypePredicate<java.time.LocalDate>#endif>(
-                                                    quantifier,
-                                                    qualifiedName)
-                                                : PrimitiveTypes.ANYURI.equals(typeName)
-                                                    ? new RefResourceIdentifierTypePredicate<URI>(
-                                                        quantifier,
-                                                        qualifiedName)
-                                                    : PrimitiveTypes.DURATION.equals(typeName)
-                                                        ? new RefPartiallyOrderedTypePredicate<Duration>(
-                                                            quantifier,
-                                                            qualifiedName) : new RefSimpleTypePredicate(
-                                                                quantifier,
-                                                                qualifiedName);
+                switch (typeName) {
+                    case PrimitiveTypes.BOOLEAN:
+                        return new RefBooleanTypePredicate(quantifier, qualifiedName);
+                    case PrimitiveTypes.STRING:
+                        return new RefStringTypePredicate(quantifier, qualifiedName);
+                    case PrimitiveTypes.DATETIME:
+                        return new RefComparableTypePredicate<#if CLASSIC_CHRONO_TYPES java.util.Date #else java.time.Instant #endif>(quantifier, qualifiedName);
+                    case PrimitiveTypes.DECIMAL:
+                        return new RefComparableTypePredicate<BigDecimal>(quantifier, qualifiedName);
+                    case PrimitiveTypes.INTEGER:
+                        return new RefComparableTypePredicate<BigInteger>(quantifier, qualifiedName);
+                    case PrimitiveTypes.LONG:
+                        return new RefComparableTypePredicate<Long>(quantifier, qualifiedName);
+                    case PrimitiveTypes.SHORT:
+                        return new RefComparableTypePredicate<Short>(quantifier, qualifiedName);
+                    case PrimitiveTypes.DATE:
+                        return new #if CLASSIC_CHRONO_TYPES RefPartiallyOrderedTypePredicate<javax.xml.datatype.XMLGregorianCalendar> #else RefComparableTypePredicate<java.time.LocalDate> #endif (quantifier, qualifiedName);
+                    case PrimitiveTypes.ANYURI:
+                        return new RefResourceIdentifierTypePredicate<URI>(quantifier, qualifiedName);
+                    case PrimitiveTypes.DURATION:
+                        return new RefPartiallyOrderedTypePredicate<Duration>(quantifier, qualifiedName);
+                    default:
+                        return new RefSimpleTypePredicate(quantifier, qualifiedName);
+                }
             } else {
                 QueryFilterRecord filterValue = null;
                 for (ConditionRecord condition : this.filter.getCondition()) {
