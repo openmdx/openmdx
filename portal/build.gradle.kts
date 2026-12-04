@@ -127,6 +127,7 @@ touch(file(layout.buildDirectory.dir("generated/sources/js/portal-all.js")))
 tasks {
 	test {
 		useJUnitPlatform()
+		failOnNoDiscoveredTests = false
 		maxHeapSize = "4G"
 	}
 	distTar {

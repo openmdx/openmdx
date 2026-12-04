@@ -49,7 +49,7 @@ import org.gradle.api.tasks.Input
 import org.gradle.kotlin.dsl.withGroovyBuilder
 import java.io.File
 
-open class GenerateModelsTask : JavaExec() {
+abstract class GenerateModelsTask : JavaExec() {
 
 	@Input
     val generateFlavour = if (project.hasProperty("flavour")) project.property("flavour") else "4"

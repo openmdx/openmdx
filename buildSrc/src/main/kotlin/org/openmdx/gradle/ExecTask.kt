@@ -44,18 +44,13 @@
  */
 package org.openmdx.gradle
 
-import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputFiles
-import org.gradle.api.JavaVersion
+import org.gradle.api.tasks.JavaExec
 import java.io.File
 import java.io.FileInputStream
-import java.util.Properties
-import java.text.SimpleDateFormat
-import java.util.TimeZone
-import java.util.Date
+import java.util.*
 
-open class ExecTask() : JavaExec() {
+abstract class ExecTask : JavaExec() {
 
 	@get:Input
     var env: Properties 
@@ -66,24 +61,24 @@ open class ExecTask() : JavaExec() {
 
 	@Input var projectImplementationVersion: String
 	init {
-		projectImplementationVersion = project.getVersion().toString();
+		projectImplementationVersion = project.getVersion().toString()
 	}
 
 	@Input var projectSpecificationVersion: String
 	init {
-		projectSpecificationVersion = project.getVersion().toString();
+		projectSpecificationVersion = project.getVersion().toString()
 	}
 
 	@Input var projectVendorId: String
 	init {
-		val v = env.getProperty("project.vendor.id");
-		projectVendorId = if(v == null) "org.openmdx" else v;
+		val v = env.getProperty("project.vendor.id")
+		projectVendorId = if(v == null) "org.openmdx" else v
 	}
 
 	@Input var projectVendorName: String
 	init {
-		val v = env.getProperty("project.vendor.name");
-		projectVendorName = if(v == null) "openMDX" else v;
+		val v = env.getProperty("project.vendor.name")
+		projectVendorName = if(v == null) "openMDX" else v
 	}
 
 }

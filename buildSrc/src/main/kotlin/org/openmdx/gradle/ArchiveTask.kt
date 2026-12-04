@@ -51,7 +51,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.util.*
 
-open class ArchiveTask() : Jar() {
+abstract class ArchiveTask : Jar() {
 
 	@get:Input
     var env: Properties 
@@ -65,7 +65,7 @@ open class ArchiveTask() : Jar() {
 
 	@Input var projectImplementationVersion: String
 	init {
-		projectImplementationVersion = project.getVersion().toString();
+		projectImplementationVersion = project.getVersion().toString()
 	}
 
 	@Input var projectSpecificationVersion: String
@@ -75,14 +75,14 @@ open class ArchiveTask() : Jar() {
 
 	@Input var projectVendorId: String
 	init {
-		val v = env.getProperty("project.vendor.id");
-		projectVendorId = if(v == null) "org.openmdx" else v;
+		val v = env.getProperty("project.vendor.id")
+		projectVendorId = if(v == null) "org.openmdx" else v
 	}
 
 	@Input var projectVendorName: String
 	init {
-		val v = env.getProperty("project.vendor.name");
-		projectVendorName = if(v == null) "openMDX" else v;
+		val v = env.getProperty("project.vendor.name")
+		projectVendorName = if(v == null) "openMDX" else v
 	}
 
 	fun getManifest(
