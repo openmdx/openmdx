@@ -303,19 +303,27 @@ public class QueryMapper extends AbstractMapper {
                 }
             }
         }
-
-        final String queryType = Identifier.CLASS_PROXY_NAME.toIdentifier(MapperUtils.getElementName(qualifiedName),
-                null,
-                null,
-                null,
-                "Query");
-        printLine(
-                "public interface ",
-                queryType,
-                configuration.chronoFlavour.isClassic() ? "" : "<T extends " + queryType + "<?>>",
-                "\n  extends " + supertype
+        final String elementName = MapperUtils.getElementName(qualifiedName);
+        final String queryType = Identifier.CLASS_PROXY_NAME.toIdentifier(
+            elementName,
+            null,
+            null,
+            null,
+            "Query"
         );
-
+        final String instanceType = Identifier.CLASS_PROXY_NAME.toIdentifier(
+            elementName,
+            null,
+            null,
+            null,
+            ""
+        );
+        printLine(
+            "public interface ",
+            queryType,
+            configuration.chronoFlavour.isClassic() ? "" : "<T extends " + instanceType + ">",
+            "\n  extends " + supertype
+        );
         printLine("{");
         newLine();
     }
