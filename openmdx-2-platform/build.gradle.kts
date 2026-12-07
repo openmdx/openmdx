@@ -54,7 +54,7 @@ dependencies {
     constraints {
 
 		val atomikosVersion = "6.0.1"
-		val bootstrapVersion = "2.21.3"
+		val bootstrapVersion = "2.21.4"
 		val cacheVersion = "1.1.1"
 		val flexmarkVersion = "0.64.8"
 		val groovyVersion = "3.0.25"

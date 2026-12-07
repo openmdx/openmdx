@@ -50,24 +50,7 @@ import org.openmdx.base.accessor.jmi.cci.JmiServiceException;
 import org.openmdx.base.accessor.jmi.cci.RefObject_1_0;
 import org.openmdx.base.accessor.jmi.cci.RefPackage_1_0;
 import org.openmdx.base.accessor.jmi.cci.RefStruct_1_0;
-import org.openmdx.base.accessor.jmi.spi.AspectImplementationDescriptor;
-import org.openmdx.base.accessor.jmi.spi.ClassMapping_1_0;
-import org.openmdx.base.accessor.jmi.spi.DelegatingRefObject_1_0;
-import org.openmdx.base.accessor.jmi.spi.FeatureMapper;
 import org.openmdx.base.accessor.jmi.spi.FeatureMapper.Kind;
-import org.openmdx.base.accessor.jmi.spi.InvocationDescriptor;
-import org.openmdx.base.accessor.jmi.spi.Jmi1Class_1_0;
-import org.openmdx.base.accessor.jmi.spi.Jmi1ContainerInvocationHandlerWithCciDelegate;
-import org.openmdx.base.accessor.jmi.spi.Jmi1ContainerInvocationHandlerWithRefDelegate;
-import org.openmdx.base.accessor.jmi.spi.Jmi1Object_1_0;
-import org.openmdx.base.accessor.jmi.spi.Jmi1Package_1_0;
-import org.openmdx.base.accessor.jmi.spi.Mapping_1_0;
-import org.openmdx.base.accessor.jmi.spi.RefArguments;
-import org.openmdx.base.accessor.jmi.spi.RefMetaObject_1;
-import org.openmdx.base.accessor.jmi.spi.RefObject_1;
-import org.openmdx.base.accessor.jmi.spi.RefRootPackage_1;
-import org.openmdx.base.accessor.jmi.spi.StandardMarshaller;
-import org.openmdx.base.accessor.jmi.spi.ValidatingMarshaller;
 import org.openmdx.base.accessor.view.ObjectView_1_0;
 import org.openmdx.base.cci2.Aspect;
 import org.openmdx.base.exception.RuntimeServiceException;
@@ -112,9 +95,6 @@ import java.io.OutputStream;
 import java.io.Reader;
 import java.io.Serializable;
 import java.io.Writer;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -374,39 +354,43 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         Method method,
         Object[] args
     ) throws Throwable {
-        if(method.isDefault()) {
+        // Bridge methods (e.g. for covariant return types) must not be invoked as default methods
+        // as some JVMs (e.g. IBM J9) pass them to the handler, which would lead to an endless recursion
+        if(method.isDefault() && !method.isBridge()) {
             return InvocationHandler.invokeDefault(proxy, method, args);
         }
         String methodName = method.getName();
         Class<?> declaringClass = method.getDeclaringClass();
         try {
             if (declaringClass == Object.class) {
-            if ("hashCode".equals(methodName)) {
-                    return Integer.valueOf(System.identityHashCode(this));
-            }
-            if ("toString".equals(methodName)) {
-                return this.refDelegate.toString();
-            }
-            if ("equals".equals(methodName)) {
-                if (proxy == args[0]) {
-                    return Boolean.TRUE;
+                switch (methodName) {
+                    case "hashCode" -> {
+                        return System.identityHashCode(this);
+                    }
+                    case "toString" -> {
+                        return this.refDelegate.toString();
+                    }
+                    case "equals" -> {
+                        if (proxy == args[0]) {
+                            return true;
+                        }
+                        boolean persistent = ReducedJDOHelper.isPersistent(proxy);
+                        if (persistent != ReducedJDOHelper.isPersistent(args[0])) {
+                            return false;
+                        }
+                        final Object thisId;
+                        final Object thatId;
+                        if (persistent) {
+                            thisId = ReducedJDOHelper.getObjectId(proxy);
+                            thatId = ReducedJDOHelper.getObjectId(args[0]);
+                        } else {
+                            thisId = ReducedJDOHelper.getTransactionalObjectId(proxy);
+                            thatId = ReducedJDOHelper.getTransactionalObjectId(args[0]);
+                        }
+                        return thisId != null && thisId.equals(thatId);
+                    }
                 }
-                boolean persistent = ReducedJDOHelper.isPersistent(proxy);
-                if (persistent != ReducedJDOHelper.isPersistent(args[0])) {
-                    return Boolean.FALSE;
-                }
-                final Object thisId;
-                final Object thatId;
-                if (persistent) {
-                    thisId = ReducedJDOHelper.getObjectId(proxy);
-                    thatId = ReducedJDOHelper.getObjectId(args[0]);
-                } else {
-                    thisId = ReducedJDOHelper.getTransactionalObjectId(proxy);
-                    thatId = ReducedJDOHelper.getTransactionalObjectId(args[0]);
-                }
-                    return Boolean.valueOf(thisId != null && thisId.equals(thatId));
             }
-        }
             //
             // ref delegation
             //
@@ -492,7 +476,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                             } else {
                                 Object qualifier;
                                 if(args.length == 2 && args[0] instanceof Boolean) {
-                                    qualifier = ((Boolean)args[0]).booleanValue() ? "!" + args[1] : validateSubSegment(args[1]);
+                                    qualifier = (Boolean) args[0] ? "!" + args[1] : validateSubSegment(args[1]);
                                 } else {
                                     qualifier = validateSubSegment(args[0]);
                                 }
@@ -543,7 +527,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                     null, // removableSuffix
                                     null // appendableSuffix
                                 ),
-                                ((Boolean)args[0]).booleanValue() ? "!" + args[1] : args[1], // qualifier
+                                (Boolean) args[0] ? "!" + args[1] : args[1], // qualifier
                                 args[2] // value
                             );
                             return null;
@@ -667,7 +651,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                         this.refClass.getMarshaller(),
                                         FeatureMapper.Kind.METHOD
                                     );
-                                    long position = args[2] == null ? 0l : ((Long)args[2]).longValue();
+                                    long position = args[2] == null ? 0L : (Long) args[2];
                                     if (largeObject instanceof BinaryLargeObject) {
                                         ((BinaryLargeObject) largeObject).getContent(
                                             (OutputStream) args[1],
@@ -973,7 +957,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                 ){
                     target[i] = i % 2 == 1 || i == iLimit ?
                 		validateSubSegment(source[i]) :
-                        ((Boolean)source[i]).booleanValue() ? RefContainer.PERSISTENT : RefContainer.REASSIGNABLE;
+                        (Boolean) source[i] ? RefContainer.PERSISTENT : RefContainer.REASSIGNABLE;
                 }
                 return target;
             }

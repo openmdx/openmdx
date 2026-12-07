@@ -374,7 +374,9 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         Method method,
         Object[] args
     ) throws Throwable {
-        if(method.isDefault()) {
+        // Bridge methods (e.g. for covariant return types) must not be invoked as default methods
+        // as some JVMs (e.g. IBM J9) pass them to the handler, which would lead to an endless recursion
+        if(method.isDefault() && !method.isBridge()) {
             return invokeDefaultMethod(proxy, method, args);
         }
         String methodName = method.getName();
