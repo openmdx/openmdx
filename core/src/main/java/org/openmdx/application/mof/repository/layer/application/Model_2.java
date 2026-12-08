@@ -119,7 +119,7 @@ public class Model_2 extends AbstractRestPort {
 
     @Override
     public Interaction getInteraction(
-        RestConnection connection
+        final RestConnection connection
     ) throws ResourceException {
         return new RestInteraction(connection);
     }
@@ -134,12 +134,14 @@ public class Model_2 extends AbstractRestPort {
 	/**
 	 * @param openmdxjdoMetadataDirectory the openmdxjdoMetadataDirectory to set
 	 */
-	public void setOpenmdxjdoMetadataDirectory(String openmdxjdoMetadataDirectory) {
+	public void setOpenmdxjdoMetadataDirectory(
+		final String openmdxjdoMetadataDirectory
+	) {
 		this.openmdxjdoMetadataDirectory = openmdxjdoMetadataDirectory;
 	}
 
 	protected void assertImporting(
-		RequestRecord request
+		final RequestRecord request
 	) throws ResourceException {
 	    if(!this.importing) {
 	    	throw ResourceExceptions.initHolder(
@@ -163,20 +165,20 @@ public class Model_2 extends AbstractRestPort {
 	/**
 	 * This class provides The plug-in specific REST interaction implementation.
 	 */
-    @SuppressWarnings("unchecked")
+    #if JAVA_8 #else @SuppressWarnings("unchecked") #endif
     protected class RestInteraction extends AbstractRestInteraction {
 
     	/**
     	 * Constructor
     	 */
         protected RestInteraction(
-			RestConnection connection
+			final RestConnection connection
 		) throws ResourceException {
 			super(connection, newDelegateInteraction(connection));
 		}
 
 	    private String getReferenceName(
-	        RequestRecord request
+	        final RequestRecord request
 	    ){
 	        final Path path = request.getResourceIdentifier();    
 	        return (
@@ -185,47 +187,47 @@ public class Model_2 extends AbstractRestPort {
 	    }
 
 	    private boolean isClassifier(
-	    	ObjectRecord object
+	    	final ObjectRecord object
 	    ){
 	    	return isInstanceOf(object, ClassifierRecord.class);
 	    }
 
 	    private boolean isFeature(
-	    	ObjectRecord object
+	    	final ObjectRecord object
 	    ){
 	    	return isInstanceOf(object, FeatureRecord.class);
 	    }
 
 	    private boolean isOperation(
-	    	ObjectRecord object
+	    	final ObjectRecord object
 	    ){
 	    	return isInstanceOf(object, OperationRecord.class);
 	    }
 	    
 	    private boolean isElement(
-	    	ObjectRecord object
+	    	final ObjectRecord object
 	    ){
 	    	return isInstanceOf(object, ElementRecord.class);
 	    }
 	    
 	    private boolean isReference(
-	    	ObjectRecord object
+	    	final ObjectRecord object
 	    ){
 	    	return isInstanceOf(object, ReferenceRecord.class);
 	    }
 
 	    private boolean isInstanceOf(
-	    	ObjectRecord object,
-	    	Class<? extends ElementRecord> type
+	    	final ObjectRecord object,
+	    	final Class<? extends ElementRecord> type
 	    ){
 	        return type.isInstance(object.getValue());
 	    }
-	    
-		@SuppressWarnings("rawtypes")
+
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
         private void addToSet(
-	    	ObjectRecord object,
-	    	String feature,
-	    	Object element
+	    	final ObjectRecord object,
+	    	final String feature,
+	    	final Object element
 	    ) throws ResourceException{
 	    	final List set = (List<?>) object.getValue().get(feature);
 	    	if(set == null) {
@@ -239,12 +241,12 @@ public class Model_2 extends AbstractRestPort {
 	    }
 	    
 	    private void completeElements(
-	        Map<Path,ObjectRecord> elements
+	        final Map<Path,ObjectRecord> elements
 	    ) throws ResourceException { 
-	    	long startedAt = System.currentTimeMillis();    
+	    	final long startedAt = System.currentTimeMillis();
 
-	        Map<Path,ObjectRecord> classifiers = new HashMap<>();
-	        for(ObjectRecord element : elements.values()){
+	        final Map<Path,ObjectRecord> classifiers = new HashMap<>();
+	        for(final ObjectRecord element : elements.values()){
 	            // collect classifier
 	            if(isClassifier(element)) {
 	                classifiers.put(
@@ -314,14 +316,14 @@ public class Model_2 extends AbstractRestPort {
 	            elements
 	        );
 
-	        long executionTime = System.currentTimeMillis() - startedAt;
+	        final long executionTime = System.currentTimeMillis() - startedAt;
 	        SysLog.detail("recalculated " + elements.size() + " in " + executionTime + " ms");
 	    }
 
 	    private List<ObjectRecord> getNamespaceContent(
-	        Path namespace
+	        final Path namespace
 	    ) throws ResourceException {
-	        Channel channel = newDataproviderRequestProcessor();
+	        final Channel channel = newDataproviderRequestProcessor();
 	        final QueryRecord query = channel.newQueryRecordWithFilter(namespace.getParent());
 	        query.getQueryFilter().getCondition().add(
 	        	new IsInCondition(
@@ -342,14 +344,15 @@ public class Model_2 extends AbstractRestPort {
 	        );
 		}
 
+	    #if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 	    private IndexedRecord getNamespaceContentAsPaths(
-	        Path namespace
+	        final Path namespace
 	    ) throws ResourceException {
-	        List<ObjectRecord> content = this.getNamespaceContent(
+	        final List<ObjectRecord> content = this.getNamespaceContent(
 	            namespace
 	        );
-	        List<Path> contentAsPaths = new ArrayList<>();
-	        for(ObjectRecord object : content) {
+	        final List<Path> contentAsPaths = new ArrayList<>();
+	        for(final ObjectRecord object : content) {
 	            contentAsPaths.add(object.getResourceIdentifier());
 	        }
 	        return toIndexedRecordSet(contentAsPaths);
@@ -358,15 +361,16 @@ public class Model_2 extends AbstractRestPort {
 	    /**
 	     * Gets all direct and indirect supertypes for a given Classifier
 	     */
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 	    private IndexedRecord getAllSupertype(
-	        ObjectRecord classifier,
-	        Map<Path,ObjectRecord> elements
+	        final ObjectRecord classifier,
+	        final Map<Path,ObjectRecord> elements
 	    ) throws ResourceException {
-	        Set<Path> allSupertype = new TreeSet<>();
-	        List<Path> supertypes = (List<Path>) classifier.getValue().get("supertype");
+	        final Set<Path> allSupertype = new TreeSet<>();
+	        final List<Path> supertypes = (List<Path>) classifier.getValue().get("supertype");
 	        if(supertypes != null){
-	        	for(Path supertypeId : supertypes) {
-		        	ObjectRecord supertype = elements.get(supertypeId);
+	        	for(final Path supertypeId : supertypes) {
+		        	final ObjectRecord supertype = elements.get(supertypeId);
 		            if(supertype == null) {
 		            	throw ResourceExceptions.initHolder(
 		            		new ResourceException(
@@ -396,7 +400,7 @@ public class Model_2 extends AbstractRestPort {
 	     * Set feature 'subtype' of classifiers
 	     */
 	    private void setSubtype(
-	        Map<Path,ObjectRecord> classifiers
+	        final Map<Path,ObjectRecord> classifiers
 	    ) throws ResourceException {    
 	        // clear feature subtype
 	        for(ObjectRecord classifier : classifiers.values()) {
@@ -407,10 +411,10 @@ public class Model_2 extends AbstractRestPort {
 	        }
 	        // recalc subtype
 	        for(ObjectRecord classifier : classifiers.values()) {
-	        	List<Path> supertypes = (List<Path>) classifier.getValue().get("supertype");
+	        	final List<Path> supertypes = (List<Path>) classifier.getValue().get("supertype");
 	            if(supertypes != null){
-	            	for(Path supertypeId : supertypes){
-					    ObjectRecord supertype = classifiers.get(supertypeId);
+	            	for(final Path supertypeId : supertypes){
+					    final ObjectRecord supertype = classifiers.get(supertypeId);
 					    if(supertype == null) {
 					        SysLog.error("supertype " + supertypeId + " of classifier " + classifier.getResourceIdentifier() + " not found in repository");
 					    } else {
@@ -427,21 +431,21 @@ public class Model_2 extends AbstractRestPort {
 	     * Set feature 'content' of namespaces
 	     */
 	    private void setContent(
-	        Map<Path,ObjectRecord> elements
+	        final Map<Path,ObjectRecord> elements
 	    ){
 	        clearContentOfNamespaces(elements);
 	        calculateContentOfNamespaces(elements);
-
-	        // sort content by path
-	        // TODO: sort content by order as defined in model
 	        sortContentOfNamespaces(elements);
 
 	    }
 
         /**
-         * This method just sorts the namespaces' content by XRI
+         * This method just sorts the namespaces' content by XRI.
+		 * TODO: sort content by order as defined in model.
          */
-        private void sortContentOfNamespaces(Map<Path, ObjectRecord> elements) {
+        private void sortContentOfNamespaces(
+			final Map<Path, ObjectRecord> elements
+		) {
             for(ObjectRecord elementHolder : elements.values()){
                 final ElementRecord element = (ElementRecord) elementHolder.getValue();
                 if(element instanceof NamespaceRecord) {
@@ -451,7 +455,9 @@ public class Model_2 extends AbstractRestPort {
             }
         }
 
-        private void calculateContentOfNamespaces(Map<Path, ObjectRecord> elements){
+        private void calculateContentOfNamespaces(
+			final Map<Path, ObjectRecord> elements
+		){
             for(ObjectRecord elementHolder : elements.values()) {
                 final ElementRecord element = (ElementRecord) elementHolder.getValue();
 	        	final Path containerId = element.getContainer();
@@ -467,7 +473,9 @@ public class Model_2 extends AbstractRestPort {
 	        }
         }
 
-        private void clearContentOfNamespaces(Map<Path, ObjectRecord> elements) {
+        private void clearContentOfNamespaces(
+			final Map<Path, ObjectRecord> elements
+		) {
             for(ObjectRecord elementHolder : elements.values()){
 	        	final ElementRecord element = (ElementRecord) elementHolder.getValue();
 	        	if(element instanceof NamespaceRecord) {
@@ -481,9 +489,10 @@ public class Model_2 extends AbstractRestPort {
 	     * allAttributes and allReferences. Precondition: allSupertype and content
 	     * must be set.
 	     */
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 	    private IndexedRecord getFeatures(
-    		ObjectRecord classifier,
-	        Map<Path,ObjectRecord> elements
+    		final ObjectRecord classifier,
+	        final Map<Path,ObjectRecord> elements
 	    ) throws ResourceException {
 	        final Set<Path> features = new TreeSet<>();
 	        final List<?> supertypeIds = (List<?>) classifier.getValue().get("allSupertype");
@@ -507,9 +516,10 @@ public class Model_2 extends AbstractRestPort {
 	     * Sets the 'allSubtype' attribute of modelElement. Requires that the
 	     * 'subtype' attribute is available.
 	     */
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 	    private IndexedRecord getAllSubtype(
-	        ObjectRecord classifier,
-	        Map<Path,ObjectRecord> elements
+	        final ObjectRecord classifier,
+	        final Map<Path,ObjectRecord> elements
 	    ) throws ResourceException {
 	        Set<Path> allSubtypes = new TreeSet<>();
 	        List<?> subytpeIds = (List<?>) classifier.getValue().get("subtype");
@@ -535,19 +545,19 @@ public class Model_2 extends AbstractRestPort {
 	     * set feature 'compositeReference' of classifiers
 	     */
 	    private void setCompositeReference(
-	        Map<Path,ObjectRecord> classifiers,
-	        Map<Path,ObjectRecord> elements
+	        final Map<Path,ObjectRecord> classifiers,
+	        final Map<Path,ObjectRecord> elements
 	    ){
 	        // set 'compositeReference' of all referenced classes with composite aggregation
-	        for(ObjectRecord reference : elements.values()) {
+	        for(final ObjectRecord reference : elements.values()) {
 	            if(isReference(reference)) {
-	            	ObjectRecord type = classifiers.get(
+	            	final ObjectRecord type = classifiers.get(
 	                    reference.getValue().get("type")
 	                );
 	                if(type == null) {
 	                    SysLog.error("type " + reference.getValue().get("type") + " of reference " + reference.getResourceIdentifier() + " is not found in repository");
 	                } else {
-	                    ObjectRecord referencedEnd = elements.get(
+	                    final ObjectRecord referencedEnd = elements.get(
 	                        reference.getValue().get("referencedEnd")
 	                    );
 	                    if(referencedEnd == null) {
@@ -560,9 +570,9 @@ public class Model_2 extends AbstractRestPort {
 	                                reference.getResourceIdentifier()
 	                            );
 	                            // set 'compositeReference' for all subtypes of type
-	                            List<?> subtypeIds = (List<?>) type.getValue().get("allSubtype");
-	                            for(Object subtypeId : subtypeIds) {
-	                                ObjectRecord subtype = classifiers.get(subtypeId);
+	                            final List<?> subtypeIds = (List<?>) type.getValue().get("allSubtype");
+	                            for(final Object subtypeId : subtypeIds) {
+	                                final ObjectRecord subtype = classifiers.get(subtypeId);
 									subtype.getValue().put("compositeReference",
 									    reference.getResourceIdentifier()
 									);
@@ -578,8 +588,8 @@ public class Model_2 extends AbstractRestPort {
          * complete derived attributes
          */
         void completeObject(
-            QueryRecord request,
-            ObjectRecord object
+            final QueryRecord request,
+            final ObjectRecord object
         ) throws ResourceException {
             // calculate derived attributes only if attributes have to be returned
             // and if it is a class of org:omg:model1
@@ -605,7 +615,9 @@ public class Model_2 extends AbstractRestPort {
             }
         }
 
-		private List<String> getSubtype(String ofType) throws ResourceException {
+		private List<String> getSubtype(
+			final String ofType
+		) throws ResourceException {
 			try {
 				return ModelUtils.getsubtype(ofType);
 			} catch (ServiceException e) {
@@ -613,13 +625,12 @@ public class Model_2 extends AbstractRestPort {
 			}
 		}			
 		
-        //---------------------------------------------------------------------------
         void completeReply(
-            QueryRecord request,
-            ResultRecord reply
+            final QueryRecord request,
+            final ResultRecord reply
         ) throws ResourceException {
-        	List<ObjectRecord> objects = reply;
-            for(ObjectRecord object : objects) { 
+        	final List<ObjectRecord> objects = reply;
+            for(final ObjectRecord object : objects) {
                 this.completeObject(
 				    request,
 				    object
@@ -631,9 +642,9 @@ public class Model_2 extends AbstractRestPort {
     
         @Override
         public boolean get(
-            RestInteractionSpec ispec,
-            QueryRecord input,
-            ResultRecord output
+            final RestInteractionSpec ispec,
+            final QueryRecord input,
+            final ResultRecord output
         ) throws ResourceException {
             Path accessPath = input.getResourceIdentifier();
             // get ModelElement by 'content' reference
@@ -679,12 +690,11 @@ public class Model_2 extends AbstractRestPort {
             return true;
         }
 
-        //---------------------------------------------------------------------------
         @Override
         public boolean find(
-            RestInteractionSpec ispec,
-            QueryRecord input,
-            ResultRecord output
+            final RestInteractionSpec ispec,
+            final QueryRecord input,
+            final ResultRecord output
         ) throws ResourceException {
             final String referenceName = getReferenceName(input);
 			if("namespaceContent".equals(referenceName)) {
@@ -710,42 +720,33 @@ public class Model_2 extends AbstractRestPort {
 			return true;
         }
     
-        /* (non-Javadoc)
-		 * @see org.openmdx.base.rest.spi.AbstractRestInteraction#update(org.openmdx.base.resource.spi.RestInteractionSpec, org.openmdx.base.rest.cci.ObjectRecord, org.openmdx.base.rest.cci.ResultRecord)
-		 */
 		@Override
 		protected boolean update(
-			RestInteractionSpec ispec, 
-			ObjectRecord input,
-			ResultRecord output
+			final RestInteractionSpec ispec,
+			final ObjectRecord input,
+			final ResultRecord output
 		) throws ResourceException {
 			assertImporting(input);
 			return super.update(ispec, input, output);
 		}
 
-        /* (non-Javadoc)
-		 * @see org.openmdx.base.rest.spi.AbstractRestInteraction#create(org.openmdx.base.resource.spi.RestInteractionSpec, org.openmdx.base.rest.cci.ObjectRecord, org.openmdx.base.rest.cci.ResultRecord)
-		 */
 		@Override
 		protected boolean create(
-			RestInteractionSpec ispec, 
-			ObjectRecord input,
-			ResultRecord output
+			final RestInteractionSpec ispec,
+			final ObjectRecord input,
+			final ResultRecord output
 		) throws ResourceException {
 			assertImporting(input);
 			return super.create(ispec, input, output);
 		}
 
-		/* (non-Javadoc)
-		 * @see org.openmdx.base.rest.spi.AbstractRestInteraction#invoke(org.openmdx.base.resource.spi.RestInteractionSpec, org.openmdx.base.rest.cci.MessageRecord, org.openmdx.base.rest.cci.MessageRecord)
-		 */
 		@Override
 		protected boolean invoke(
-            RestInteractionSpec ispec, 
-            MessageRecord input, 
-            MessageRecord output
+            final RestInteractionSpec ispec,
+            final MessageRecord input,
+            final MessageRecord output
         ) throws ResourceException {
-            String operationName = input.getTarget().getLastSegment().toClassicRepresentation();
+            final String operationName = input.getTarget().getLastSegment().toClassicRepresentation();
             return 
             	"lookupElement".equals(operationName) ? invokeLookupElement(input, output) :
             	"resolveQualifiedName".equals(operationName) ? invokeResolveQualifiedName(input, output) :
@@ -758,7 +759,7 @@ public class Model_2 extends AbstractRestPort {
 		}
 
 		private boolean failForUnknownOperation(
-			MessageRecord input
+			final MessageRecord input
 		) throws ResourceException {
 			final String operation = input.getTarget().getLastSegment().toClassicRepresentation();
 			throw ResourceExceptions.initHolder(
@@ -780,23 +781,23 @@ public class Model_2 extends AbstractRestPort {
 		 * Recalculate all derived attributes and update repository
 		 */
         private boolean invokeEndImport(
-			MessageRecord output, MessageRecord output2
+			final MessageRecord input,
+			final MessageRecord output
 		) throws ResourceException {
-			// 
-			Channel channel = new DataproviderRequestProcessor(
+			final Channel channel = new DataproviderRequestProcessor(
 			    null, // header,
 			    Model_2.this.getDelegate()
 			);
 			// get full repository content ...
-			List<ObjectRecord> segments = channel.addFindRequest(
+			final List<ObjectRecord> segments = channel.addFindRequest(
 			    PROVIDER_ROOT_PATH.getChild("segment")
 			);
-			Map<Path,ObjectRecord> completedElements = new HashMap<>();
-			for(ObjectRecord segment : segments) {
-			    List<ObjectRecord> elements = channel.addFindRequest(
+			final Map<Path,ObjectRecord> completedElements = new HashMap<>();
+			for(final ObjectRecord segment : segments) {
+			    final List<ObjectRecord> elements = channel.addFindRequest(
 			        segment.getResourceIdentifier().getChild("element")
 			    );
-			    for(ObjectRecord element : elements) {
+			    for(final ObjectRecord element : elements) {
 			        completedElements.put(
 			            element.getResourceIdentifier(),
 			            element
@@ -806,14 +807,14 @@ public class Model_2 extends AbstractRestPort {
 			// ... complete it ...
 			completeElements(completedElements);
 			// ... and replace the existing elements with the completed
-			for(ObjectRecord element : completedElements.values()) {
+			for(final ObjectRecord element : completedElements.values()) {
 			    channel.addUpdateRequest(
 			        element
 			    );
 			}
 			SysLog.trace("completed elements", completedElements.size());
 			// Void reply  
-			output.setBody(null);
+			input.setBody(null);
 			Model_2.this.importing = false;
 			return true;
 		}
@@ -822,8 +823,8 @@ public class Model_2 extends AbstractRestPort {
 		 * Start the import
 		 */
         private boolean invokeBeginImport(
-			MessageRecord input,
-			MessageRecord output
+			final MessageRecord input,
+			final MessageRecord output
 		) {
 			Model_2.this.importing = true;
 			output.setResourceIdentifier(newResponseId(input.getResourceIdentifier()));
@@ -831,10 +832,10 @@ public class Model_2 extends AbstractRestPort {
 			return true;
 		}
 
-		@SuppressWarnings("rawtypes")
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 		private boolean invokeExternalizePackage(
-			MessageRecord input,
-			MessageRecord output
+			final MessageRecord input,
+			final MessageRecord output
 		) throws ResourceException {
 			try {
 			    SysLog.trace("activating model");
@@ -885,7 +886,7 @@ public class Model_2 extends AbstractRestPort {
         			    }
     			    }
     			    output.setResourceIdentifier(input.getResourceIdentifier());
-    			    MappedRecord body = Records.getRecordFactory().createMappedRecord("org:omg:model1:PackageExternalizeResult");
+    			    final MappedRecord body = Records.getRecordFactory().createMappedRecord("org:omg:model1:PackageExternalizeResult");
     			    output.setBody(body);
     			    body.put("packageAsJar", bs.toByteArray());
                 }
@@ -899,8 +900,8 @@ public class Model_2 extends AbstractRestPort {
 		 * Seems to do nothing
 		 */
 		private boolean invokeExternalizeClassifier(
-			MessageRecord input,
-			MessageRecord output
+			final MessageRecord input,
+			final MessageRecord output
 		) {
 			output.setBody(input.getBody());
 			return true;
@@ -909,17 +910,18 @@ public class Model_2 extends AbstractRestPort {
 		/**
 		 * Get content ...
 		 */
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 		private boolean invokeFindElementsByType(
-			MessageRecord input,
-			MessageRecord output
+			final MessageRecord input,
+			final MessageRecord output
 		) throws ResourceException {
-			List<ObjectRecord> contents = getNamespaceContent(
+			final List<ObjectRecord> contents = getNamespaceContent(
 			    input.getResourceIdentifier().getPrefix(input.getResourceIdentifier().size()-2)
 			);
 			// search elements with matching types
-			String ofType = (String) input.getBody().get("ofType");
-			boolean includeSubtypes = ((Boolean)input.getBody().get("includeSubtypes"));
-			List<Path> result = new ArrayList<>();
+			final String ofType = (String) input.getBody().get("ofType");
+			final boolean includeSubtypes = ((Boolean)input.getBody().get("includeSubtypes"));
+			final List<Path> result = new ArrayList<>();
 			
 			for(ObjectRecord content : contents) {
 			    if(includeSubtypes) {
@@ -933,8 +935,9 @@ public class Model_2 extends AbstractRestPort {
 			    	result.add(content.getResourceIdentifier());
 				}
 			}
-			output.getBody().put("ofType", ofType);
-			output.getBody().put("result", toIndexedRecordSet(result));
+			final MappedRecord outputBody = output.getBody();
+			outputBody.put("ofType", ofType);
+			outputBody.put("result", toIndexedRecordSet(result));
 			return true;
 		}
 
@@ -947,16 +950,17 @@ public class Model_2 extends AbstractRestPort {
 		 * <p>
 		 * Search elements with matching qualifiedName
 		 */
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 		private boolean invokeResolveQualifiedName(
-			MessageRecord input,
-			MessageRecord output
+			final MessageRecord input,
+			final MessageRecord output
 		) throws ResourceException {
-			List<ObjectRecord> contents = getNamespaceContent(
+			final List<ObjectRecord> contents = getNamespaceContent(
 			    input.getResourceIdentifier().getPrefix(input.getResourceIdentifier().size()-2)
 			);  
 			final Object qualifiedName = input.getBody().get("qualifiedName");
-			List<Path> result = new ArrayList<>();
-			for(ObjectRecord content : contents){
+			final List<Path> result = new ArrayList<>();
+			for(final ObjectRecord content : contents){
 			    if(content.getValue().get("qualifiedName").equals(qualifiedName)) {
 			    	result.add(content.getResourceIdentifier());
 				    break;
@@ -974,8 +978,9 @@ public class Model_2 extends AbstractRestPort {
 			        )
 			    );
 			}
-			output.getBody().put("qualifiedName", qualifiedName);
-			output.getBody().put("result", toIndexedRecordSet(result));
+			final MappedRecord outputBody = output.getBody();
+			outputBody.put("qualifiedName", qualifiedName);
+			outputBody.put("result", toIndexedRecordSet(result));
 			return true;
 		}
 
@@ -984,16 +989,17 @@ public class Model_2 extends AbstractRestPort {
 		 * <p>
 		 * Search elements with matching name
 		 */
+		#if JAVA_8 #else @SuppressWarnings("rawtypes") #endif
 		private boolean invokeLookupElement(
-			MessageRecord input,
-			MessageRecord output
+			final MessageRecord input,
+			final MessageRecord output
 		) throws ResourceException {
-			List<ObjectRecord> contents = getNamespaceContent(
+			final List<ObjectRecord> contents = getNamespaceContent(
 			    input.getResourceIdentifier().getPrefix(input.getResourceIdentifier().size()-2)
 			);  
 			final Object name = input.getBody().get("name");
-			List<Path> result = new ArrayList<>();
-			for(ObjectRecord content : contents){
+			final List<Path> result = new ArrayList<>();
+			for(final ObjectRecord content : contents){
 				if(content.getValue().get("name").equals(name)) {
 				    result.add(content.getResourceIdentifier());
 				    break;
@@ -1011,8 +1017,9 @@ public class Model_2 extends AbstractRestPort {
 			        )
 			    );
 			}
-			output.getBody().put("name", name);
-			output.getBody().put("result", toIndexedRecordSet(result));
+			final MappedRecord outputBody = output.getBody();
+			outputBody.put("name", name);
+			outputBody.put("result", toIndexedRecordSet(result));
 			return true;
 		}
 

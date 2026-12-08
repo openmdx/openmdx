@@ -85,12 +85,16 @@ public class ModelExternalizer_1 implements ModelExternalizer_1_0 {
 	 * @param configuration the model externalization configuration
 	 */
 	public ModelExternalizer_1(
-		String openmdxjdoDir,
-		ExternalizationConfiguration configuration
+		final String openmdxjdoDir,
+		final ExternalizationConfiguration configuration
 	){
 		this.configuration = configuration;
 		try {
-			this.dataprovider = ModelProvider_2.newModelExternalizationDataprovider(openmdxjdoDir);
+			this.dataprovider = ModelProvider_2.newModelExternalizationDataprovider(
+				openmdxjdoDir,
+				configuration.chronoFlavour,
+				configuration.jakartaFlavour
+			);
 		} catch (RuntimeException e) {
 			throw Throwables.log(e);
 		}
@@ -105,32 +109,19 @@ public class ModelExternalizer_1 implements ModelExternalizer_1_0 {
 
 	private static final String PROVIDER_NAME = "Mof";
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * org.openmdx.application.mof.externalizer.spi.ModelExternalizer#importModel
-	 * (org.openmdx.application.mof.externalizer.cci.ModelImporter_1_0)
-	 */
 	@Override
 	public void importModel(
-		ModelImporter_1_0 modelImporter
+		final ModelImporter_1_0 modelImporter
 	) throws ResourceException {
 		SysLog.trace("starting import");
-   	    modelImporter.process(newChannel());
+		modelImporter.process(newChannel());
 		SysLog.trace("import finished");
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see org.openmdx.application.mof.externalizer.spi.ModelExternalizer#
-	 * externalizePackageAsJar(java.lang.String, java.util.List)
-	 */
 	@Override
 	public byte[] externalizePackageAsJar(
-		String modelName, 
-		List formats
+		final String modelName,
+		final List formats
 	) throws ResourceException {
 		final Channel channnel = newChannel();
 		SysLog.trace("> Externalize package", modelName);
@@ -138,25 +129,27 @@ public class ModelExternalizer_1 implements ModelExternalizer_1_0 {
 		//
 		// Call externalizePackage
 		//
-		IndexedRecord values = Records.getRecordFactory().createIndexedRecord(Multiplicity.LIST.code());
+		final IndexedRecord values = Records.getRecordFactory().createIndexedRecord(Multiplicity.LIST.code());
 		configuration.annotationFlavour.applyExtendedFormat(values);
 		configuration.jakartaFlavour.applyExtendedFormat(values);
 		configuration.chronoFlavour.applyExtendedFormat(values);
 		configuration.externalizationScope.applyExtendedFormat(values);
 		values.addAll(formats);
-		MappedRecord params = Records.getRecordFactory().createMappedRecord("org:omg:model1:PackageExternalizeParams");
+		final MappedRecord params = Records.getRecordFactory().createMappedRecord("org:omg:model1:PackageExternalizeParams");
 		params.put("format", values);
-		MessageRecord request = Records.getRecordFactory().createMappedRecord(MessageRecord.class);
+		final MessageRecord request = Records.getRecordFactory().createMappedRecord(MessageRecord.class);
 		request.setResourceIdentifier(modelPackagePath.getChild("externalizePackage"));
 		request.setBody(params);
-		MessageRecord result = channnel.addOperationRequest(request);
+		final MessageRecord result = channnel.addOperationRequest(request);
 		return (byte[]) result.getBody().get("packageAsJar");
 	}
 
 	/**
 	 * !!! segmentName is of the form x0:x1:x2:...
 	 */
-	private Path toModelId(String modelName) {
+	private Path toModelId(
+		final String modelName
+	) {
 		return new Path(
 			new String[] {
 				"org:omg:model1",

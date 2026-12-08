@@ -49,6 +49,7 @@ import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
@@ -56,7 +57,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
-
 import org.openmdx.base.collection.Sets;
 import org.openmdx.base.exception.RuntimeServiceException;
 import org.openmdx.base.exception.ServiceException;
@@ -91,6 +91,11 @@ public class Model_1Validator {
     );
 
     /**
+     * Avoid compile time dependency on model builder class
+     */
+    final static private String MODEL_BUILDER_1_CLASS = "org.openmdx.application.mof.repository.accessor.ModelBuilder_1";
+
+    /**
      * The cached meta model
      */
     private static Model_1_0 metaModel;
@@ -99,20 +104,20 @@ public class Model_1Validator {
      * Tells whether the model is valid
      * 
      * @param model the model to be validated
-     * @param retry, i.e. 0 for the initial attempt, 1 for the first retry and so on
+     * @param retryCount, i.e. 0 for the initial attempt, 1 for the first retry and so on
      * 
      * @return {@code true} if the model is valid, {@code false} if the model should be reloaded
      * 
      * @throws RuntimeServiceException if no retry attempt should be made
      */
     static boolean isValid(
-        Properties validationProperties, 
-        Model_1_0 model,
-        int retryCount
+        final Properties validationProperties,
+        final Model_1_0 model,
+        final int retryCount
     ){
-        boolean validateClassifiers = isEnabled(validationProperties, "validate-classifiers");
-        boolean validateChecksum = isEnabled(validationProperties, "validate-checksum");
-        boolean validateElements = isEnabled(validationProperties, "validate-elements");
+        final boolean validateClassifiers = isEnabled(validationProperties, "validate-classifiers");
+        final boolean validateChecksum = isEnabled(validationProperties, "validate-checksum");
+        final boolean validateElements = isEnabled(validationProperties, "validate-elements");
         try {
             if(validateElements) {
                 validateElements(model);
@@ -129,7 +134,7 @@ public class Model_1Validator {
             if(isEnabled(validationProperties, "dump-on-failure")) {
                 dumpModel(model);
             }
-            int retryLimit = getRetryLimit(validationProperties);
+            final int retryLimit = getRetryLimit(validationProperties);
             if(retryCount >= retryLimit) {
                 throw new RuntimeServiceException(
                     validationException,
@@ -144,12 +149,11 @@ public class Model_1Validator {
     }
 
     private static void validateChecksum(
-        Properties validationProperties,
-        Model_1_0 model
-    ) throws ServiceException, NoSuchAlgorithmException,
-        UnsupportedEncodingException {
-        String expectedChecksum = validationProperties.getProperty("checksum", "");
-        String actualChecksum = calculateChecksum(model);
+        final Properties validationProperties,
+        final Model_1_0 model
+    ) throws ServiceException, NoSuchAlgorithmException, UnsupportedEncodingException {
+        final String expectedChecksum = validationProperties.getProperty("checksum", "");
+        final String actualChecksum = calculateChecksum(model);
         if(!actualChecksum.equalsIgnoreCase(expectedChecksum)) {
             throw new ServiceException(
                 BasicException.Code.DEFAULT_DOMAIN,
@@ -164,8 +168,8 @@ public class Model_1Validator {
     private static Model_1_0 getMetaModel(
     ) throws ServiceException{
     	if(metaModel == null) try {
-            ModelBuilder_1_0 metaModelBuilder = Classes.newPlatformInstance(
-               	"org.openmdx.application.mof.repository.accessor.ModelBuilder_1",	
+            final ModelBuilder_1_0 metaModelBuilder = Classes.newPlatformInstance(
+                MODEL_BUILDER_1_CLASS,
                 ModelBuilder_1_0.class, 
                 Boolean.FALSE, // validation
                 META_MODEL_PACKAGES,
@@ -184,12 +188,12 @@ public class Model_1Validator {
     }
     
     private static void validateElements(
-        Model_1_0 model
+        final Model_1_0 model
     ) throws ServiceException {
-        Model_1_0 metaModel = getMetaModel();
-        for(ModelElement_1_0 element : model.getContent()){
-            ModelElement_1_0 metaData = metaModel.getElement(element.objGetClass());
-            for(Map.Entry<String, ModelElement_1_0> e : metaModel.getAttributeDefs(metaData, false, false).entrySet()){
+        final Model_1_0 metaModel = getMetaModel();
+        for(final ModelElement_1_0 element : model.getContent()){
+            final ModelElement_1_0 metaData = metaModel.getElement(element.objGetClass());
+            for(final Map.Entry<String, ModelElement_1_0> e : metaModel.getAttributeDefs(metaData, false, false).entrySet()){
                 ModelElement_1_0 attribute = e.getValue();
                 Multiplicity multiplicity = ModelHelper.getMultiplicity(attribute); 
                 switch(multiplicity) {
@@ -231,8 +235,8 @@ public class Model_1Validator {
     }
 
     private static void validateValue(
-        ModelElement_1_0 attribute,
-        Object value
+        final ModelElement_1_0 attribute,
+        final Object value
     ) throws ServiceException{
         if(value == null) {
             throw new ServiceException(
@@ -243,97 +247,59 @@ public class Model_1Validator {
                 new BasicException.Parameter("elementName", attribute.getQualifiedName())
             );
         } else {
-            String type = attribute.getType().getLastSegment().toClassicRepresentation();
-            if(PrimitiveTypes.DATE.equals(type)) {
-                if(!Datatypes.DATE_CLASS.isInstance(value)) {
-                    throw new ServiceException(
-                        BasicException.Code.DEFAULT_DOMAIN,
-                        BasicException.Code.VALIDATION_FAILURE,
-                        "Invalid value class",
-                        new BasicException.Parameter("type", type),
-                        new BasicException.Parameter("expected", Datatypes.DATE_CLASS.getName()),
-                        new BasicException.Parameter("actual", value.getClass().getName())
-                    );
-                }
-            } else if (PrimitiveTypes.BOOLEAN.equals(type)) {
-                if(!(value instanceof Boolean)) {
-                    throw new ServiceException(
-                        BasicException.Code.DEFAULT_DOMAIN,
-                        BasicException.Code.VALIDATION_FAILURE,
-                        "Invalid value class",
-                        new BasicException.Parameter("type", type),
-                        new BasicException.Parameter("expected", Boolean.class.getName()),
-                        new BasicException.Parameter("actual", value.getClass().getName())
-                    );
-                }
-            } else if (PrimitiveTypes.DATETIME.equals(type)) {
-                if(!Datatypes.DATE_TIME_CLASS.isInstance(value)) {
-                    throw new ServiceException(
-                        BasicException.Code.DEFAULT_DOMAIN,
-                        BasicException.Code.VALIDATION_FAILURE,
-                        "Invalid value class",
-                        new BasicException.Parameter("type", type),
-                        new BasicException.Parameter("expected", Datatypes.DATE_TIME_CLASS.getName()),
-                        new BasicException.Parameter("actual", value.getClass().getName())
-                    );
-                }
-            } else if (PrimitiveTypes.DECIMAL.equals(type)) {
-                if(!(value instanceof BigDecimal)) {
-                    throw new ServiceException(
-                        BasicException.Code.DEFAULT_DOMAIN,
-                        BasicException.Code.VALIDATION_FAILURE,
-                        "Invalid value class",
-                        new BasicException.Parameter("type", type),
-                        new BasicException.Parameter("expected", BigDecimal.class.getName()),
-                        new BasicException.Parameter("actual", value.getClass().getName())
-                    );
-                }
-            } else if (
-                PrimitiveTypes.SHORT.endsWith(type) ||
-                PrimitiveTypes.INTEGER.endsWith(type) ||
-                PrimitiveTypes.LONG.endsWith(type)
-            ) {
-                if(!(value instanceof Number)) {
-                    throw new ServiceException(
-                        BasicException.Code.DEFAULT_DOMAIN,
-                        BasicException.Code.VALIDATION_FAILURE,
-                        "Invalid value class",
-                        new BasicException.Parameter("type", type),
-                        new BasicException.Parameter("expected", Number.class.getName()),
-                        new BasicException.Parameter("actual", value.getClass().getName())
-                    );
-                }
-            } else if (
-                PrimitiveTypes.STRING.equals(type) ||
-                type.startsWith("org:omg:PrimitiveTypes:")
-            ) {
-                if(!(value instanceof String)) {
-                    throw new ServiceException(
-                        BasicException.Code.DEFAULT_DOMAIN,
-                        BasicException.Code.VALIDATION_FAILURE,
-                        "Invalid value class",
-                        new BasicException.Parameter("type", type),
-                        new BasicException.Parameter("expected", String.class.getName()),
-                        new BasicException.Parameter("actual", value.getClass().getName())
-                    );
-                }
-            } else if (type.startsWith("org:omg:model1")) {
-                if(!(value instanceof Path)) {
-                    throw new ServiceException(
-                        BasicException.Code.DEFAULT_DOMAIN,
-                        BasicException.Code.VALIDATION_FAILURE,
-                        "Invalid value class",
-                        new BasicException.Parameter("type", type),
-                        new BasicException.Parameter("expected", Path.class.getName()),
-                        new BasicException.Parameter("actual", value.getClass().getName())
-                    );
-                }
+            final String type = attribute.getType().getLastSegment().toClassicRepresentation();
+            final Class<?> expected;
+            switch(type) {
+                case PrimitiveTypes.DATE:
+                    expected = Datatypes.DATE_CLASS;
+                    break;
+                case PrimitiveTypes.BOOLEAN:
+                    expected = Boolean.class;
+                    break;
+                case PrimitiveTypes.DATETIME:
+                    expected = Datatypes.DATE_TIME_CLASS;
+                    break;
+                case PrimitiveTypes.DECIMAL:
+                    expected = BigDecimal.class;
+                    break;
+                case PrimitiveTypes.SHORT:
+                case PrimitiveTypes.INTEGER:
+                case PrimitiveTypes.LONG:
+                    expected = Number.class;
+                    break;
+                case PrimitiveTypes.STRING:
+                    expected = String.class;
+                    break;
+                default:
+                    if(
+                        PrimitiveTypes.SHORT.endsWith(type) ||
+                        PrimitiveTypes.INTEGER.endsWith(type) ||
+                        PrimitiveTypes.LONG.endsWith(type)
+                    ) {
+                        expected = Number.class;
+                    } else if(type.startsWith("org:omg:PrimitiveTypes:")) {
+                        expected = String.class;
+                    } else if(type.startsWith("org:omg:model1")) {
+                        expected = Path.class;
+                    } else {
+                        return;
+                    }
+            }
+            if(!expected.isInstance(value)) {
+                throw new ServiceException(
+                    BasicException.Code.DEFAULT_DOMAIN,
+                    BasicException.Code.VALIDATION_FAILURE,
+                    "Invalid value class",
+                    new BasicException.Parameter("type", type),
+                    new BasicException.Parameter("expected", expected.getName()),
+                    new BasicException.Parameter("actual", value.getClass().getName())
+                );
             }
         }
     }
     
     private static void validateClassifiers(
-        Model_1_0 model
+        final Model_1_0 model
     ) throws ServiceException {
         for(ModelElement_1_0 element : model.getContent()){
             if(model.isClassType(element)) {
@@ -343,7 +309,7 @@ public class Model_1Validator {
     }
 
     private static int getRetryLimit(
-        Properties validationProperties
+        final Properties validationProperties
     ){
         try {
             return Integer.parseInt(validationProperties.getProperty("retry-limit","1"));
@@ -353,7 +319,9 @@ public class Model_1Validator {
         }
     }
     
-    private static void dumpModel(Model_1_0 model) {
+    private static void dumpModel(
+        final Model_1_0 model
+    ) {
         try {
             int i = 0;
             for(ModelElement_1_0 element : model.getContent()){
@@ -365,15 +333,15 @@ public class Model_1Validator {
     }
     
     private static void validateClassifier(
-        ModelElement_1_0 classifier
+        final ModelElement_1_0 classifier
     ) throws ServiceException {
         validateList(classifier, "allSupertype");
         validateList(classifier, "allSubtype");
     }
 
     private static void validateList(
-        ModelElement_1_0 classifier,
-        String feature
+        final ModelElement_1_0 classifier,
+        final String feature
     ) throws ServiceException {
         if(classifier.objGetList(feature).isEmpty()) {
             throw new ServiceException(
@@ -389,18 +357,14 @@ public class Model_1Validator {
     /**
      * Calculates the checksum over the structural features
      * 
-     * @param model
+     * @param model the model to be validated
      * 
      * @return the checksum over the structural features
-     * 
-     * @throws ServiceException
-     * @throws NoSuchAlgorithmException
-     * @throws UnsupportedEncodingException
      */
     static String calculateChecksum(
         Model_1_0 model
     ) throws ServiceException, NoSuchAlgorithmException, UnsupportedEncodingException{
-        Set<String> modelElements = new TreeSet<String>();
+        final Set<String> modelElements = new TreeSet<>();
         for(ModelElement_1_0 element : model.getContent()){
             if(model.isClassType(element)) {
                 modelElements.add(element.getQualifiedName());
@@ -409,10 +373,10 @@ public class Model_1Validator {
                 }
             }
         }
-        MessageDigest md5 = MessageDigest.getInstance("MD5");
+        final MessageDigest md5 = MessageDigest.getInstance("MD5");
         md5.reset();
         for(String modelElement : modelElements){
-            md5.update(modelElement.getBytes("UTF-8"));
+            md5.update(modelElement.getBytes(StandardCharsets.UTF_8));
         }
         return new BigInteger(1, md5.digest()).toString(0x10);
     }
@@ -426,7 +390,7 @@ public class Model_1Validator {
     static Properties getValidationProperties(
     ){
         try {
-            Properties properties = new Properties();
+            final Properties properties = new Properties();
             for(URL resource : Resources.getMetaInfResources("openmdxmof-validation.properties")) {
                 properties.load(resource.openStream());
             }
@@ -445,7 +409,7 @@ public class Model_1Validator {
      * @return {@code true} if validation is required
      */
     static boolean isValidationRequested(
-        Properties validationProperties
+        final Properties validationProperties
     ){
         return 
             isXMLValidationRequested(validationProperties) ||
@@ -456,24 +420,26 @@ public class Model_1Validator {
     /**
      * Tells whether XML validation is requested
      * 
-     * @param validationProperties
+     * @param validationProperties the (optional) validationProperties
      * 
      * @return {@code true} if XML validation is requested
      */
-    static boolean isXMLValidationRequested(Properties validationProperties) {
+    static boolean isXMLValidationRequested(
+        final Properties validationProperties
+    ) {
         return isEnabled(validationProperties, "validate-xml");
     }
     
     /**
      * Tells whether a given option is enabled
      * 
-     * @param validationProperties
-     * @param option
+     * @param validationProperties the (optional) validationProperties
+     * @param option the option to be checked
      * 
      * @return {@code true} if the given option is enabled
      */
     private static boolean isEnabled(
-        Properties validationProperties,
+        final Properties validationProperties,
         String option
     ) {
         return 
@@ -484,17 +450,13 @@ public class Model_1Validator {
     /**
      * Print the model checksum
      * 
-     * @param arguments
-     * 
-     * @throws NoSuchAlgorithmException
-     * @throws UnsupportedEncodingException
-     * @throws ServiceException
+     * @param arguments the main program's arguments
      */
     public static void main(
-        String... arguments
+        final String... arguments
     ) throws NoSuchAlgorithmException, UnsupportedEncodingException, ServiceException{
         System.setProperty("java.protocol.handler.pkgs","org.openmdx.kernel.url.protocol");
-        System.out.println("checksum="+Model_1Factory.calculateChecksum());
+        System.out.println("checksum=" + Model_1Factory.calculateChecksum());
     }
 
 }

@@ -58,7 +58,6 @@ import jakarta.resource.cci.MappedRecord;
 #endif
 
 import org.openmdx.base.accessor.cci.SystemAttributes;
-import org.openmdx.base.resource.cci.Freezable;
 import org.openmdx.base.resource.spi.RestInteractionSpec;
 import org.openmdx.base.rest.cci.ObjectRecord;
 import org.openmdx.base.rest.cci.QueryRecord;
@@ -71,8 +70,9 @@ public class Model_2
     extends AbstractRestPort {
 
     @Override
-    public Interaction getInteraction(RestConnection connection)
-        throws ResourceException {
+    public Interaction getInteraction(
+        final RestConnection connection
+    ) throws ResourceException {
         return new RestInteraction(connection);
     }
 
@@ -88,12 +88,11 @@ public class Model_2
 
         /**
          * Constructor
-         * 
-         * @throws ResourceException in case of initiaization problems
          */
         @SuppressWarnings("synthetic-access")
-        protected RestInteraction(RestConnection connection)
-            throws ResourceException {
+        protected RestInteraction(
+            final RestConnection connection
+        ) throws ResourceException {
             super(connection, newDelegateInteraction(connection));
         }
 
@@ -108,10 +107,10 @@ public class Model_2
          */
         @Override
         protected boolean create(
-            RestInteractionSpec ispec,
-            ObjectRecord input,
-            ResultRecord output)
-            throws ResourceException {
+            final RestInteractionSpec ispec,
+            final ObjectRecord input,
+            final ResultRecord output
+        ) throws ResourceException {
             return super.create(ispec, touch(true, input), output);
         }
 
@@ -126,10 +125,10 @@ public class Model_2
          */
         @Override
         protected boolean update(
-            RestInteractionSpec ispec,
-            ObjectRecord input,
-            ResultRecord output)
-            throws ResourceException {
+            final RestInteractionSpec ispec,
+            final ObjectRecord input,
+            final ResultRecord output
+        ) throws ResourceException {
             return super.update(ispec, touch(false, input), output);
         }
 
@@ -144,10 +143,10 @@ public class Model_2
          */
         @Override
         protected boolean get(
-            RestInteractionSpec ispec,
-            QueryRecord input,
-            ResultRecord output)
-            throws ResourceException {
+            final RestInteractionSpec ispec,
+            final QueryRecord input,
+            final ResultRecord output
+        ) throws ResourceException {
             final boolean success = super.get(ispec, input, output);
             if (success) {
                 complete(output);
@@ -166,10 +165,10 @@ public class Model_2
          */
         @Override
         protected boolean find(
-            RestInteractionSpec ispec,
-            QueryRecord input,
-            ResultRecord output)
-            throws ResourceException {
+            final RestInteractionSpec ispec,
+            final QueryRecord input,
+            final ResultRecord output
+        ) throws ResourceException {
             final boolean success = super.find(ispec, input, output);
             if (success) {
                 complete(output);
@@ -183,12 +182,13 @@ public class Model_2
          * This method would have to be changed to a clone/update pattern if the
          * input were unmodifiable.
          */
-        @SuppressWarnings("unchecked")
-        private ObjectRecord touch(boolean isNew, ObjectRecord input)
-            throws ResourceException {
+        @SuppressWarnings(#if JAVA_8 "unchecked" #else {"unchecked", "rawtypes"} #endif)
+        private ObjectRecord touch(
+            final boolean isNew,
+            final ObjectRecord input
+        ) throws ResourceException {
             if (isInstanceOfBasicObject(input)) {
-                final IndexedRecord by =
-                    toIndexedRecordList(getPrincipalChain());
+                final IndexedRecord by = toIndexedRecordList(getPrincipalChain());
                 final #if CLASSIC_CHRONO_TYPES java.util.Date #else java.time.Instant #endif at = getInteractionTime();
                 final MappedRecord target = input.getValue();
                 if (isNew) {
@@ -205,32 +205,28 @@ public class Model_2
          * This method adds the basic object's model features
          */
         private void complete(ObjectRecord object) {
-            if(isMutable(object)) {
-                completeNames(object);
-            }
-        }
-
-        private boolean isMutable(ObjectRecord object) {
-            return !(object instanceof Freezable) || !((Freezable) object).isImmutable();
+            completeNames(object);
         }
 
         /**
          * complete derived attribute 'name' and 'qualifiedName'
          */
-        @SuppressWarnings("unchecked")
+        @SuppressWarnings(#if JAVA_8 "unchecked" #else {"unchecked", "rawtypes"} #endif)
         private void completeNames(ObjectRecord object) {
-            String qualifiedName = object
+            final String qualifiedName = object
                 .getResourceIdentifier()
                 .getLastSegment()
                 .toClassicRepresentation();
-            object.getValue().put("qualifiedName", qualifiedName);
-            object.getValue().put(
-                "name",
-                qualifiedName.substring(qualifiedName.lastIndexOf(':') + 1));
+            final String name = qualifiedName.substring(qualifiedName.lastIndexOf(':') + 1);
+            final MappedRecord target = object.getValue();
+            target.put("qualifiedName", qualifiedName);
+            target.put("name", name);
         }
 
         @SuppressWarnings("unchecked")
-        private void complete(ResultRecord output) {
+        private void complete(
+            final ResultRecord output
+        ){
             for (ObjectRecord object : (List<ObjectRecord>) output) {
                 complete(object);
             }
@@ -240,7 +236,9 @@ public class Model_2
          * All objects except Authority, Provider and Segment should be
          * BasicObjects
          */
-        private boolean isInstanceOfBasicObject(ObjectRecord object) {
+        private boolean isInstanceOfBasicObject(
+            final ObjectRecord object
+        ) {
             return object.getResourceIdentifier().size() > 5;
         }
 

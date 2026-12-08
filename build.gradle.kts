@@ -48,7 +48,7 @@ plugins {
 
 val projectFlavour = providers.gradleProperty("flavour").getOrElse("4")
 val projectSpecificationVersion = "21"
-val projectMaintenanceVersion = "6"
+val projectMaintenanceVersion = "18"
 val runtimeCompatibility = if (projectFlavour < "4") JavaVersion.VERSION_1_8 else JavaVersion.VERSION_21
 val classicChronoTypes = projectFlavour == "2" || projectFlavour == "4"
 

@@ -68,7 +68,7 @@ public class XMIExternalizer {
 	 * Constructor
 	 */
 	private XMIExternalizer(
-		String[] arguments	
+		final String[] arguments
 	){
         String openmdxjdo = null;
         String xmiDialect = DEFAULT_XMI_DIALECT;
@@ -153,10 +153,10 @@ public class XMIExternalizer {
     private final Map<String, String> pathMap;
 	
 	private List<String> getModelNames(
-		String[] arguments, 
+		final String[] arguments,
 		final Getopt g
 	){
-		List<String> modelNames = getParameters(g, arguments);
+		final List<String> modelNames = getParameters(g, arguments);
         if(modelNames.size() != 1) {
         	throw BasicException.initHolder(
         		new IllegalArgumentException(
@@ -173,8 +173,8 @@ public class XMIExternalizer {
 	}
 
 	private Map<String, String> toPathMap(
-		List<String> pathMapSymbols,
-		List<String> pathMapPaths
+		final List<String> pathMapSymbols,
+		final List<String> pathMapPaths
 	) {
 		final Map<String,String> pathMap = new HashMap<>();
         for(int i = 0; i < pathMapSymbols.size(); i++) {
@@ -191,7 +191,7 @@ public class XMIExternalizer {
      * Main
      */
     public static void main(
-        String... arguments
+        final String... arguments
     ) {
         try {
         	final XMIExternalizer xmiExternalizer = new XMIExternalizer(arguments);
@@ -230,24 +230,28 @@ public class XMIExternalizer {
     }
     
 	private static short toFormat(
-		String xmiDialect
+		final String xmiDialect
 	) {
-		if("poseidon".equals(xmiDialect)) {
-            System.out.println("INFO:    Gentleware Poseidon XMI 1");
-            return XMIImporter_1.XMI_FORMAT_POSEIDON;
-        } else if("magicdraw".equals(xmiDialect)) {
-            System.out.println("INFO:    MagicDraw XMI 1");
-            return XMIImporter_1.XMI_FORMAT_MAGICDRAW;
-        } else if("rsm".equals(xmiDialect)) {
-            System.out.println("INFO:    IBM Rational Software Modeler XMI 2");          
-            return XMIImporter_1.XMI_FORMAT_RSM;
-        } else if("emf".equals(xmiDialect)) {
-            System.out.println("INFO:    Eclipse UML2 Tools");          
-            return XMIImporter_1.XMI_FORMAT_EMF;
-        } else {
-            System.out.println("INFO:    Unknown XMI format");          
-            return 0;
-        }
+		if(xmiDialect != null) {
+			switch(xmiDialect) {
+				case "poseidon":
+					System.out.println("INFO:    Gentleware Poseidon XMI 1");
+					return XMIImporter_1.XMI_FORMAT_POSEIDON;
+				case "magicdraw":
+					System.out.println("INFO:    MagicDraw XMI 1");
+					return XMIImporter_1.XMI_FORMAT_MAGICDRAW;
+				case "rsm":
+					System.out.println("INFO:    IBM Rational Software Modeler XMI 2");
+					return XMIImporter_1.XMI_FORMAT_RSM;
+				case "emf":
+					System.out.println("INFO:    Eclipse UML2 Tools");
+					return XMIImporter_1.XMI_FORMAT_EMF;
+				default:
+					break;
+			}
+		}
+		System.out.println("INFO:    Unknown XMI format");
+		return 0;
 	}
 	
     /**

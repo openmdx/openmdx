@@ -78,8 +78,6 @@ public class ModelBuilder_1 implements ModelBuilder_1_0 {
 
     /**
      * Create a model repository re-builder
-     * 
-     * @see org.openmdx.application.mof.repository.accessor.ModelBuilder_1.ModelBuilder_1(Boolean, Set<String>)
      */
     public ModelBuilder_1(
         boolean xmlValidation,
@@ -94,12 +92,11 @@ public class ModelBuilder_1 implements ModelBuilder_1_0 {
      * Create a model repository re-builder
      * 
      * @param xmlValidation switch to enable or disable XML validation
-     * @param source the URL of the model repository dump
-     * @param metaModel is ignored
-     * 
-     * @throws IOException 
-     * 
-     * @see org.openmdx.base.mof.spi.Model_1Factory.loadModel(boolean)
+     * @param dump the URL of the model repository dump
+     *
+     * @throws IOException if the dump cannot be opened
+     *
+     * @see org.openmdx.base.mof.spi.Model_1Factory#loadModel(boolean)
      */
     public ModelBuilder_1(
         boolean xmlValidation,
@@ -112,40 +109,38 @@ public class ModelBuilder_1 implements ModelBuilder_1_0 {
     }
 
     /**
-     * Create a model repository builder
-     * 
+     * Create a model repository builder. This constructor is called reflectively
+     * by {@code Model_1Factory} and {@code Model_1Validator}, respectively.
+     *
+     * @param xmlValidation switch to enable or disable XML validation
      * @param qualifiedPackageNames the single colon separated 
      *                              fully qualified package names
-     * 
-     * @return a new model repository builder
-     * 
-     * @throws ServiceException  
-     * 
-     * @see org.openmdx.base.mof.spi.Model_1Factory.loadModel(boolean)
-     * @see org.openmdx.base.mof.spi.Model_1Validator.getMetaModel()    
+     * @param metaModel indicates whether the model being built is a meta-model
+     *
+     * @see org.openmdx.base.mof.spi.Model_1Factory#loadModel(boolean)
+     * @see org.openmdx.base.mof.spi.Model_1Validator#getMetaModel()
      */
     public ModelBuilder_1(
         boolean xmlValidation,
         Set<String> qualifiedPackageNames,
         boolean metaModel
-    ) throws ServiceException {
+    ) {
         this(
         	Classes.newPlatformInstance(
-        		"org.openmdx.application.mof.repository.accessor.ModelPackageLoader_1",	
-    			ModelLoader.class,	
-                Boolean.valueOf(xmlValidation),
-                qualifiedPackageNames.toArray(new String[qualifiedPackageNames.size()]), 
-                Boolean.valueOf(metaModel)
+                MODEL_PACKAGE_LOADER_1_CLASS,
+    			ModelLoader.class,
+                xmlValidation,
+                qualifiedPackageNames.toArray(new String[0]),
+                metaModel
             )
         );
     }
     
     /**
      * Create a model repository builderModelRepositoryLoader
+     *
+     * @param xmlValidation switch to enable or disable XML validation
      * @param modelProvider the model provider
-     * @return a new model repository builder
-     * 
-     * @throws ResourceException 
      */
     public ModelBuilder_1(
         boolean xmlValidation,
@@ -161,14 +156,14 @@ public class ModelBuilder_1 implements ModelBuilder_1_0 {
     
     /**
      * Constructor 
-     * 
-     * @param modelLoader
      */
     private ModelBuilder_1(
         ModelLoader modelLoader
     ){
         this.modelLoader = modelLoader;
     }
+
+    private static final String MODEL_PACKAGE_LOADER_1_CLASS = "org.openmdx.application.mof.repository.accessor.ModelPackageLoader_1";
 
     /**
      * The model information source in case of {@code DUMP} 
@@ -179,14 +174,11 @@ public class ModelBuilder_1 implements ModelBuilder_1_0 {
     private Map<String, List<AssociationDef_1>> associationDefs;
     private Model_1 model;
     
-    /* (non-Javadoc)
-     * @see org.openmdx.base.mof.cci.ModelBuilder_1_0#build()
-     */
     @Override
     public Model_1_0 build(
     ) throws ServiceException {
-        this.modelElements = new HashMap<String, ModelElement_1_0>();
-        this.associationDefs = new HashMap<String, List<AssociationDef_1>>(); 
+        this.modelElements = new HashMap<>();
+        this.associationDefs = new HashMap<>();
         this.model = new Model_1(this.modelElements, this.associationDefs);
         this.modelLoader.populateModelElements(model);
         populateAssociationDefs();
@@ -239,22 +231,18 @@ public class ModelBuilder_1 implements ModelBuilder_1_0 {
 
     /**
      * Amend the builder's association definitions
-     * 
-     * @param elementDef
-     * 
-     * @throws ServiceException
      */
     private void addAssociationDef(
-        ModelElement_1_0 elementDef
+        final ModelElement_1_0 elementDef
     ) throws ServiceException {
-        Path referencedEndPath = elementDef.getReferencedEnd();
-        Path exposedEndPath = elementDef.getExposedEnd();
-        String referenceName = elementDef.getName();
+        final Path referencedEndPath = elementDef.getReferencedEnd();
+        final Path exposedEndPath = elementDef.getExposedEnd();
+        final String referenceName = elementDef.getName();
         List<AssociationDef_1> associationDef = associationDefs.get(referenceName);
         if(associationDef == null) {
             this.associationDefs.put(
                 referenceName,
-                associationDef = new ArrayList<AssociationDef_1>()
+                associationDef = new ArrayList<>()
             );
         }
         associationDef.add(

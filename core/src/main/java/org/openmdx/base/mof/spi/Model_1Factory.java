@@ -119,7 +119,7 @@ public class Model_1Factory {
      *                in case of a model acquisition failure
      */
     public static synchronized void getModel(
-        boolean reload
+        final boolean reload
     ) {
         if (!Model_1Factory.isLoaded()) {
             SysLog.detail("Initial model loading");
@@ -157,15 +157,9 @@ public class Model_1Factory {
      * Load the model and calculate its checksum
      * 
      * @return the checksum
-     * 
-     * @throws NoSuchAlgorithmException
-     * @throws UnsupportedEncodingException
-     * @throws ServiceException
      */
-    public static String calculateChecksum()
-        throws NoSuchAlgorithmException,
-        UnsupportedEncodingException,
-        ServiceException {
+    public static String calculateChecksum(
+    ) throws NoSuchAlgorithmException, UnsupportedEncodingException, ServiceException {
         return Model_1Validator.calculateChecksum(loadModel(false));
     }
 
@@ -176,13 +170,10 @@ public class Model_1Factory {
      *            the system property or meta information file name
      * 
      * @return the mode dump
-     * 
-     * @throws IOException
      */
     private static Iterable<URL> getModelResource(
-        String name
-    )
-        throws IOException {
+        final String name
+    ) throws IOException {
         final String modelResource = System.getProperty(name);
         if (modelResource == null || modelResource.trim().isEmpty()) {
             return Resources.getMetaInfResources(name);
@@ -195,13 +186,9 @@ public class Model_1Factory {
      * The model repository content to be restored
      * 
      * @return the URL of the model repository content to be restored
-     * 
-     * @throws IOException
-     * @throws ServiceException
      */
-    private static URL getModelDump()
-        throws IOException,
-        ServiceException {
+    private static URL getModelDump(
+    ) throws IOException, ServiceException {
         final Iterator<URL> modelDumps = getModelResource("openmdxmof.wbxml").iterator();
         if (modelDumps.hasNext()) {
             final URL modelDump = modelDumps.next();
@@ -232,15 +219,11 @@ public class Model_1Factory {
      * 
      * @return the model packages enumerated by the openmdxmof.properties
      *         configuration files
-     * 
-     * @throws IOException
-     * @throws ServiceException
      */
-    private static Set<String> getModelPackages()
-        throws IOException,
-        ServiceException {
-        final Set<String> modelPackages = new LinkedHashSet<String>();
-        final List<URL> propertyURLs = new ArrayList<URL>();
+    private static Set<String> getModelPackages(
+    ) throws IOException {
+        final Set<String> modelPackages = new LinkedHashSet<>();
+        final List<URL> propertyURLs = new ArrayList<>();
         for (URL propertyURL : getModelResource("openmdxmof.properties")) {
             propertyURLs.add(propertyURL);
             try (final BufferedReader in = new BufferedReader(new InputStreamReader(propertyURL.openStream()))) {
@@ -248,8 +231,7 @@ public class Model_1Factory {
                     line = line.trim();
                     if (!line.isEmpty() &&
                         !line.startsWith("#") &&
-                        !line.startsWith("!") &&
-                        !modelPackages.contains(line)) {
+                        !line.startsWith("!")) {
                         modelPackages.add(line);
                     }
                 }
@@ -267,12 +249,12 @@ public class Model_1Factory {
     /**
      * Load the model
      * 
-     * @param xmlValidation
+     * @param xmlValidation t turn XML validation on or off
      * 
      * @return the model
      */
     private static Model_1_0 loadModel(
-        boolean xmlValidation
+        final boolean xmlValidation
     ) {
         try {
             final URL modelDump = getModelDump();
@@ -281,15 +263,15 @@ public class Model_1Factory {
                 modelBuilder = Classes.newPlatformInstance(
                     MODEL_BUILDER_1_CLASS,
                     ModelBuilder_1_0.class,
-                    Boolean.valueOf(xmlValidation),
+                    xmlValidation,
                     getModelPackages(),
-                    Boolean.FALSE // meta-model		
+                    Boolean.FALSE // meta-model
                 );
             } else {
                 modelBuilder = Classes.newPlatformInstance(
                     MODEL_BUILDER_1_CLASS,
                     ModelBuilder_1_0.class,
-                    Boolean.valueOf(xmlValidation),
+                    xmlValidation,
                     modelDump
                 );
             }

@@ -44,6 +44,9 @@
  */
 package org.openmdx.base.accessor.jmi.spi;
 
+#if JAVA_8 #else
+import java.io.Serial;
+#endif
 import org.oasisopen.jmi1.RefContainer;
 import org.omg.mof.spi.Identifier;
 import org.openmdx.base.accessor.jmi.cci.JmiServiceException;
@@ -118,9 +121,9 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      * Constructor
      */
     Jmi1ObjectInvocationHandler(
-        Jmi1Class_1_0 refClass,
-        PersistenceCapable delegate,
-        ClassMapping_1_0 mapping
+        final Jmi1Class_1_0 refClass,
+        final PersistenceCapable delegate,
+        final ClassMapping_1_0 mapping
     ) {
         this.refClass = refClass;
         this.refDelegate = refClass.isTerminal() ? new RefObject_1(
@@ -140,6 +143,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
     /**
      * Implements {@code Serializable}
      */
+    #if JAVA_8 #else @Serial #endif
     private static final long serialVersionUID = 7709571315051480193L;
 
     protected final RefObject refDelegate;
@@ -190,9 +194,9 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      * @return the requested aspect implementation instance
      */
     protected Object getAspectImplementationInstance(
-        int index,
-        Object self,
-        Object next
+        final int index,
+        final Object self,
+        final Object next
     ) throws ServiceException {
         if (this.aspectImplementationInstances[index] == null) try {
             this.aspectImplementationInstances[index] = this.aspectImplementationDescriptors[index].implementationConstructor.newInstance(self, next);
@@ -208,13 +212,13 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      * @return the proxy's invocation handler
      */
     private static Jmi1ObjectInvocationHandler getInstance(
-        Object proxy
+        final Object proxy
     ) throws ServiceException {
         if (proxy != null) {
             if (Proxy.isProxyClass(proxy.getClass())) {
                 InvocationHandler handler = Proxy.getInvocationHandler(proxy);
                 if (handler instanceof Jmi1ObjectInvocationHandler) {
-                    return (Jmi1ObjectInvocationHandler) Proxy.getInvocationHandler(proxy);
+                    return (Jmi1ObjectInvocationHandler) handler;
                 }
             }
         }
@@ -234,13 +238,13 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      * @return the aspect implementation instance, or {@code null} if the aspectImplementationClass is not applicable to {@code proxy}
      */
     public static <T> T getAspectImplementationInstance(
-        Object proxy,
-        Class<T> aspectImplementationClass
+        final Object proxy,
+        final Class<T> aspectImplementationClass
     ) throws ServiceException {
-        Jmi1ObjectInvocationHandler handler = getInstance(proxy);
+        final Jmi1ObjectInvocationHandler handler = getInstance(proxy);
         for (int i = 0; i < handler.aspectImplementationDescriptors.length; i++) {
             if (aspectImplementationClass.isAssignableFrom(handler.aspectImplementationDescriptors[i].implementationClass)) {
-                Object next = ((DelegatingRefObject_1_0) handler.refDelegate).openmdxjdoGetDelegate();
+                final Object next = ((DelegatingRefObject_1_0) handler.refDelegate).openmdxjdoGetDelegate();
                 return aspectImplementationClass.cast(handler.getAspectImplementationInstance(i, proxy, next));
             }
         }
@@ -253,11 +257,11 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      * @return the implementation for the given feature
      */
     protected InvocationTarget getImpl(
-        Object self,
-        Object next,
-        Method method
+        final Object self,
+        final Object next,
+        final Method method
     ) throws ServiceException {
-        InvocationDescriptor descriptor = this.mapping.getInvocationDescriptor(method);
+        final InvocationDescriptor descriptor = this.mapping.getInvocationDescriptor(method);
         return descriptor == null ? null : new InvocationTarget(
             this.getAspectImplementationInstance(descriptor.index, self, next),
             descriptor.method
@@ -271,8 +275,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         "rawtypes", "unchecked"
     })
     private Void setMultivalue(
-        Map target,
-        Object source
+        final Map target,
+        final Object source
     ) {
         target.clear();
         if (source == null) {
@@ -321,8 +325,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         "unchecked", "rawtypes"
     })
     private Void setMultivalue(
-        Collection target,
-        Object source
+        final Collection target,
+        final Object source
     ) {
         target.clear();
         if (source == null) {
@@ -350,17 +354,17 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
     })
     @Override
     public Object invoke(
-        Object proxy,
-        Method method,
-        Object[] args
+        final Object proxy,
+        final Method method,
+        final Object[] args
     ) throws Throwable {
         // Bridge methods (e.g. for covariant return types) must not be invoked as default methods
         // as some JVMs (e.g. IBM J9) pass them to the handler, which would lead to an endless recursion
         if(method.isDefault() && !method.isBridge()) {
             return InvocationHandler.invokeDefault(proxy, method, args);
         }
-        String methodName = method.getName();
-        Class<?> declaringClass = method.getDeclaringClass();
+        final String methodName = method.getName();
+        final Class<?> declaringClass = method.getDeclaringClass();
         try {
             if (declaringClass == Object.class) {
                 switch (methodName) {
@@ -374,7 +378,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                         if (proxy == args[0]) {
                             return true;
                         }
-                        boolean persistent = ReducedJDOHelper.isPersistent(proxy);
+                        final boolean persistent = ReducedJDOHelper.isPersistent(proxy);
                         if (persistent != ReducedJDOHelper.isPersistent(args[0])) {
                             return false;
                         }
@@ -442,14 +446,14 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                     }
                     else {
                         // Dispatch cci method to generic ref-methods
-                        ModelElement_1_0 feature = getFeatureMapper().getFeature(
+                        final ModelElement_1_0 feature = getFeatureMapper().getFeature(
                             methodName,
                             method.getReturnType() == void.class ?
                                 FeatureMapper.MethodSignature.RETURN_IS_VOID :
                                 FeatureMapper.MethodSignature.DEFAULT
                         );
-                        boolean operation = feature.isOperationType();
-                        String featureName = feature.getName();
+                        final boolean operation = feature.isOperationType();
+                        final String featureName = feature.getName();
                         // Getters
                         if (!operation && methodName.startsWith("get")) {
                             if ((args == null) || (args.length == 0)) {
@@ -474,7 +478,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                 );
                                 return collection.getAll(null);
                             } else {
-                                Object qualifier;
+                                final Object qualifier;
                                 if(args.length == 2 && args[0] instanceof Boolean) {
                                     qualifier = (Boolean) args[0] ? "!" + args[1] : validateSubSegment(args[1]);
                                 } else {
@@ -645,14 +649,14 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                         FeatureMapper.Kind.METHOD
                                     );
                                 case 3:
-                                    LargeObject largeObject = (LargeObject) this.invokeCci(
+                                    final LargeObject largeObject = (LargeObject) this.invokeCci(
                                         proxy,
                                         getFeatureMapper().getAccessor(args[0]),
                                         null,
                                         this.refClass.getMarshaller(),
                                         FeatureMapper.Kind.METHOD
                                     );
-                                    long position = args[2] == null ? 0L : (Long) args[2];
+                                    final long position = args[2] == null ? 0L : (Long) args[2];
                                     if (largeObject instanceof BinaryLargeObject) {
                                         ((BinaryLargeObject) largeObject).getContent(
                                             (OutputStream) args[1],
@@ -697,7 +701,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                 );
                             };
                         } else if ("refInvokeOperation".equals(methodName) && args.length == 2) {
-                            Object feature = args[0];
+                            final Object feature = args[0];
                             return this.invokeCci(
                                 proxy,
                                 getFeatureMapper().getOperation(feature),
@@ -706,7 +710,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                 getFeatureMapper().getKind(feature)
                             );
                         } else {
-                            StandardMarshaller marshaller = this.refClass.getMarshaller();
+                            final StandardMarshaller marshaller = this.refClass.getMarshaller();
                             return marshaller.marshal(
                                 method.invoke(
                                     this.refDelegate,
@@ -730,7 +734,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                     FeatureMapper.MethodSignature.RETURN_IS_VOID :
                                     FeatureMapper.MethodSignature.DEFAULT
                             );
-                            boolean operation = feature.isOperationType();
+                            final boolean operation = feature.isOperationType();
                             if (
                                 !operation &&
                                     methodName.length() > 3 &&
@@ -738,7 +742,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                     args.length > 0
                             ) {
                                 if (methodName.startsWith("add")) {
-                                    RefContainer<?> container = (RefContainer<?>) this.invokeCci(
+                                    final RefContainer<?> container = (RefContainer<?>) this.invokeCci(
                                         proxy,
                                         getFeatureMapper().getAccessor(feature.getName()),
                                         null,
@@ -749,7 +753,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                     return null;
                                 } else if (methodName.startsWith("get")) {
                                     if (args.length != 1 || !(args[0] instanceof RefObject)) {
-                                        RefContainer<?> container = (RefContainer<?>) this.invokeCci(
+                                        final RefContainer<?> container = (RefContainer<?>) this.invokeCci(
                                             proxy,
                                             getFeatureMapper().getAccessor(feature.getName()),
                                             null,
@@ -811,7 +815,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
     private static String getFeatureName(
         Object feature
     ) {
-        String featureName;
+        final String featureName;
         if (feature instanceof String) {
             featureName = (String) feature;
         } else if (feature instanceof RefObject) {
@@ -829,9 +833,9 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      */
     @SuppressWarnings("unchecked")
     private Object marshal(
-        Object value,
-        String featureName,
-        Class<?> returnType
+        final Object value,
+        final String featureName,
+        final Class<?> returnType
     ) throws ServiceException {
         if (value instanceof InputStream) {
             return new Jmi1BinaryLargeObject(
@@ -896,7 +900,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      * @throws JmiException BAD_PARAMETER if the sub-segment is {@code null}Y
      */
     private static Object validateSubSegment(
-        Object subSegment
+        final Object subSegment
     ) {
         if (subSegment == null) {
             throw new JmiServiceException(
@@ -916,14 +920,14 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      *
      * @return the corresponding RefContainer arguments
      */
-        private static Object[] jmiToRef(
-        Object[] source
+    private static Object[] jmiToRef(
+        final Object[] source
     ){
         if(source == null) {
             return null;
         }
         else {
-            int size = source.length;
+            final int size = source.length;
             if(
                 (size == 1) &&
                 (source[0] instanceof RefObject_1_0)
@@ -943,7 +947,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                 return new Object[]{RefContainer.REASSIGNABLE, source[0], source[1]};
             }
             else {
-                Object[] target = new Object[size];
+                final Object[] target = new Object[size];
                 for(
                     int i = 0, iLimit = size - 1;
                     i <= iLimit;
@@ -1075,24 +1079,24 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         final InvocationTargetException exception,
         final Object[] arguments
     ) {
-        Throwable cause = exception.getCause();
+        final Throwable cause = exception.getCause();
         if (cause.getCause() == null) try {
             //
             // initCause() might succeed
             //
-            Class<?> insufficientClass = this.getActualClass(cause);
-            List<String> insufficientInterfaces = new ArrayList<>();
+            final Class<?> insufficientClass = this.getActualClass(cause);
+            final List<String> insufficientInterfaces = new ArrayList<>();
             for (Class<?> implemented : insufficientClass.getInterfaces()) {
                 insufficientInterfaces.add(implemented.getName());
             }
-            Class<?>[] parameterTypes = method.getParameterTypes();
-            Object[] formalArgumentTypes = new String[parameterTypes.length];
+            final Class<?>[] parameterTypes = method.getParameterTypes();
+            final Object[] formalArgumentTypes = new String[parameterTypes.length];
             for (int i = 0; i < formalArgumentTypes.length; i++) {
                 formalArgumentTypes[i] = parameterTypes[i].getName();
             }
-            Object[] actualArgumentClass = new String[arguments == null ? 0 : arguments.length];
-            Object[] actualArgumentInterfaces = new String[actualArgumentClass.length];
-            Object[] matchingArgumentTypes = new Boolean[actualArgumentClass.length];
+            final Object[] actualArgumentClass = new String[arguments == null ? 0 : arguments.length];
+            final Object[] actualArgumentInterfaces = new String[actualArgumentClass.length];
+            final Object[] matchingArgumentTypes = new Boolean[actualArgumentClass.length];
             for (int i = 0; i < actualArgumentClass.length; i++) {
                 if (arguments[i] == null) {
                     actualArgumentClass[i] = null;
@@ -1140,16 +1144,18 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
      *
      * @return the class found at the beginning of the ClassCastException message
      */
-    private Class<?> getActualClass(Throwable cause) {
+    private Class<?> getActualClass(
+        final Throwable cause
+    ) {
         if (cause instanceof ClassCastException) {
-            String message = cause.getMessage();
+            final String message = cause.getMessage();
             if (message == null) {
                 //
                 // Just pass on the unspecific ClassCastException
                 //
                 return null;
             } else {
-                int l = message.length();
+                final int l = message.length();
                 if (l > 0 && Character.isJavaIdentifierStart(message.charAt(0))) {
                     //
                     // Message might start with a Java class name
@@ -1194,28 +1200,22 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
          * Constructor
          */
         Jmi1BinaryLargeObject(
-            String featureName,
-            InputStream value
+            final String featureName,
+            final InputStream value
         ) {
             this.featureName = featureName;
             this.initialValue = value;
         }
 
-        /* (non-Javadoc)
-         * @see org.w3c.cci2.BinaryLargeObject#getContent()
-         */
         public InputStream getContent(
         ) {
-            InputStream value = this.initialValue == null ?
+            final InputStream value = this.initialValue == null ?
                 (InputStream) Jmi1ObjectInvocationHandler.this.refDelegate.refGetValue(this.featureName) :
                 this.initialValue;
             this.initialValue = null;
             return value;
         }
 
-        /* (non-Javadoc)
-         * @see org.w3c.cci2.LargeObject#getLength()
-         */
         public Long getLength(
         ) {
             return this.length;
@@ -1225,9 +1225,6 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         protected final String featureName;
         protected transient Long length = null;
 
-        /* (non-Javadoc)
-         * @see org.w3c.cci2.BinaryLargeObject#getContent(java.io.OutputStream, long)
-         */
         public void getContent(
             OutputStream stream,
             long position
@@ -1255,8 +1252,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
          * Constructor
          */
         Jmi1CharacterLargeObject(
-            String featureName,
-            Reader value
+            final String featureName,
+            final Reader value
         ) {
             this.featureName = featureName;
             this.initialValue = value;
@@ -1284,8 +1281,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
 
         @Override
         public void getContent(
-            Writer stream,
-            long position
+            final Writer stream,
+            final long position
         ) throws IOException {
             this.length = position + CharacterLargeObjects.streamCopy(
                 getContent(),
@@ -1307,8 +1304,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
     static class InvocationTarget {
 
         InvocationTarget(
-            Object object,
-            Method method
+            final Object object,
+            final Method method
         ) {
             this.object = object;
             this.method = method;
@@ -1318,7 +1315,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         private final Method method;
 
         Object invoke(
-            Object... arguments
+            final Object... arguments
         ) throws ServiceException, IllegalAccessException, InvocationTargetException {
             try {
                 return this.method.invoke(
@@ -1354,8 +1351,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
          * Constructor
          */
         DelegatingRefObject_1(
-            Object delegate,
-            RefClass refClass
+            final Object delegate,
+            final RefClass refClass
         ) {
             this.cciDelegate = delegate;
             this.refClass = refClass;
@@ -1399,22 +1396,22 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
 
         @Override
         public RefFeatured refImmediateComposite() {
-            Path objectId = refGetPath();
+            final Path objectId = refGetPath();
             if (objectId == null) {
                 return null;
             } else {
-                int s = objectId.size();
+                final int s = objectId.size();
                 return s == 1 ? this : refOutermostPackage().refObject(objectId.getPrefix(s - 2));
             }
         }
 
         @Override
         public boolean refIsInstanceOf(
-            RefObject objType,
-            boolean considerSubtypes
+            final RefObject objType,
+            final boolean considerSubtypes
         ) {
             try {
-                Model_1_0 model = refOutermostPackage().refModel();
+                final Model_1_0 model = refOutermostPackage().refModel();
                 if (model.isClassType(objType)) {
                     return model.isSubtypeOf(this.refClass.refMofId(), objType.refMofId());
                 } else {
@@ -1432,25 +1429,25 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
 
         @Override
         public RefFeatured refOutermostComposite() {
-            Path objectId = refGetPath();
+            final Path objectId = refGetPath();
             if (objectId == null) {
                 return null;
             } else {
-                int s = objectId.size();
+                final int s = objectId.size();
                 return s == 1 ? this : refOutermostPackage().refObject(objectId.getPrefix(1));
             }
         }
 
         @Override
         public Object refGetValue(
-            RefObject feature
+            final RefObject feature
         ) {
             throw newUnsupportedOperationException(REFLECTIVE, feature);
         }
 
         @Override
         public Object refGetValue(
-            String featureName
+            final String featureName
         ) {
             throw newUnsupportedOperationException(REFLECTIVE, featureName);
         }
@@ -1458,8 +1455,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         @Override
         @SuppressWarnings("rawtypes")
         public Object refInvokeOperation(
-            RefObject requestedOperation,
-            List args
+            final RefObject requestedOperation,
+            final List args
         ) {
             throw newUnsupportedOperationException(REFLECTIVE, requestedOperation);
         }
@@ -1467,24 +1464,24 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         @Override
         @SuppressWarnings("rawtypes")
         public Object refInvokeOperation(
-            String requestedOperation,
-            List args
+            final String requestedOperation,
+            final List args
         ) {
             throw newUnsupportedOperationException(REFLECTIVE, requestedOperation);
         }
 
         @Override
         public void refSetValue(
-            RefObject feature,
-            Object value
+            final RefObject feature,
+            final Object value
         ) {
             throw newUnsupportedOperationException(REFLECTIVE, feature);
         }
 
         @Override
         public void refSetValue(
-            String featureName,
-            Object value
+            final String featureName,
+            final Object value
         ) {
             throw newUnsupportedOperationException(REFLECTIVE, featureName);
         }
@@ -1510,7 +1507,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         @Override
         public String refMofId(
         ) {
-            Path objectId = refGetPath();
+            final Path objectId = refGetPath();
             return
                 objectId == null ? null : objectId.toXRI();
         }
@@ -1524,7 +1521,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         @Override
         @SuppressWarnings("rawtypes")
         public Collection refVerifyConstraints(
-            boolean deepVerify
+            final boolean deepVerify
         ) {
             if (this.cciDelegate instanceof RefObject) {
                 return ((RefObject) this.cciDelegate).refVerifyConstraints(deepVerify);
@@ -1573,18 +1570,18 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
 
         @Override
         public long refGetValue(
-            String feature,
-            Object value,
-            long position
+            final String feature,
+            final Object value,
+            final long position
         ) {
             throw newUnsupportedOperationException(REFLECTIVE, feature);
         }
 
         @Override
         public void refInitialize(
-            boolean setRequiredToNull,
-            boolean setOptionalToNull,
-            boolean emptyMultivalued
+            final boolean setRequiredToNull,
+            final boolean setOptionalToNull,
+            final boolean emptyMultivalued
         ) {
             if (this.cciDelegate instanceof RefObject_1_0) {
                 ((RefObject_1_0) this.cciDelegate).refInitialize(
@@ -1602,16 +1599,16 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
 
         @Override
         public void refSetValue(
-            String feature,
-            Object newValue,
-            long length
+            final String feature,
+            final Object newValue,
+            final long length
         ) {
             throw newUnsupportedOperationException(DelegatingRefObject_1.REFLECTIVE, feature);
         }
 
         private UnsupportedOperationException newUnsupportedOperationException(
-            String message,
-            String feature
+            final String message,
+            final String feature
         ) {
             return new UnsupportedOperationException(
                 newExceptionMessage(
@@ -1621,8 +1618,8 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         }
 
         private UnsupportedOperationException newUnsupportedOperationException(
-            String message,
-            RefObject feature
+            final String message,
+            final RefObject feature
         ) {
             return new UnsupportedOperationException(
                 newExceptionMessage(
@@ -1634,7 +1631,7 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
         private String newExceptionMessage(
             String message
         ) {
-            Object objectId = ReducedJDOHelper.getObjectId(this.cciDelegate);
+            final Object objectId = ReducedJDOHelper.getObjectId(this.cciDelegate);
             return objectId == null ?
                 message :
                 message + " on object " + objectId;

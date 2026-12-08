@@ -55,6 +55,8 @@ import jakarta.resource.ResourceException;
 import jakarta.resource.cci.Interaction;
 #endif
 
+import org.openmdx.application.mof.externalizer.spi.ChronoFlavour;
+import org.openmdx.application.mof.externalizer.spi.JakartaFlavour;
 import org.openmdx.base.dataprovider.kernel.Dataprovider_2;
 import org.openmdx.base.resource.spi.Port;
 import org.openmdx.base.rest.cci.RestConnection;
@@ -72,27 +74,20 @@ public class ModelProvider_2 extends AbstractRestPort {
 		setDelegate(delegate);
 	}
 
-	private static final String MODEL_DATAPROVIDER_CONFIGURATION_URI = Resources.toResourceXRI(
-		"org/openmdx/application/mof/repository/accessor/model-dataprovider.properties"
-	);
-	private static final String META_MODEL_DATAPROVIDER_CONFIGURATION_URI = Resources.toResourceXRI(
-		"org/openmdx/application/mof/repository/accessor/meta-model-dataprovider.properties"
-	);
-	
 	private static Port<RestConnection> newDelegate(
 		boolean metaModel
 	){
-		return new Dataprovider_2(
-			metaModel ? META_MODEL_DATAPROVIDER_CONFIGURATION_URI : MODEL_DATAPROVIDER_CONFIGURATION_URI
-		);
+		return new Dataprovider_2(DataproviderConfiguration.fromUsage(metaModel).getResourceIdentifier());
 	}
 
 	public static Port<RestConnection> newModelExternalizationDataprovider(
-		String openmdxjdoMetadataDirectory
+		final String openmdxjdoMetadataDirectory,
+		final ChronoFlavour chronoFlavour,
+		final JakartaFlavour jakartaFlavour
 	){
 		return new Dataprovider_2(
-			META_MODEL_DATAPROVIDER_CONFIGURATION_URI,
-			Collections.<String,Map<String,?>>singletonMap(
+			DataproviderConfiguration.fromFlavour(chronoFlavour, jakartaFlavour).getResourceIdentifier(),
+			Collections.singletonMap(
 				"APPLICATION",
 				Collections.singletonMap(
 					"openmdxjdoMetadataDirectory", 
@@ -121,5 +116,66 @@ public class ModelProvider_2 extends AbstractRestPort {
 	) throws ResourceException {
 		return newDelegateInteraction(connection);
 	}
-    
+
+	//------------------------------------------------------------------------
+	// enum DataproviderConfiguration
+	//------------------------------------------------------------------------
+
+	enum DataproviderConfiguration {
+
+		META_MODEL("org/openmdx/application/mof/repository/accessor/meta-model-dataprovider.properties"),
+		MODEL("org/openmdx/application/mof/repository/accessor/model-dataprovider.properties"),
+		MODEL2("org/openmdx/application/mof/repository/accessor/flavour-2-dataprovider.properties"),
+		MODEL3("org/openmdx/application/mof/repository/accessor/flavour-3-dataprovider.properties"),
+		MODEL4("org/openmdx/application/mof/repository/accessor/flavour-4-dataprovider.properties"),
+		MODEL5("org/openmdx/application/mof/repository/accessor/flavour-5-dataprovider.properties");
+
+		private final String xri;
+
+		DataproviderConfiguration(
+			final String resourceName
+		) {
+			this.xri = Resources.toResourceXRI(resourceName);
+		}
+
+		String getResourceIdentifier() {
+			return xri;
+		}
+
+		static DataproviderConfiguration fromUsage(
+			final boolean metaModel
+		) {
+			return metaModel ? DataproviderConfiguration.META_MODEL : DataproviderConfiguration.MODEL;
+		}
+
+		static DataproviderConfiguration fromFlavour(
+			final ChronoFlavour chronoFlavour,
+			final JakartaFlavour jakartaFlavour
+		) {
+            switch (jakartaFlavour) {
+                case VERSION_8:
+                    switch (chronoFlavour) {
+                        case CLASSIC:
+                            return MODEL2;
+                        case CONTEMPORARY:
+                            return MODEL3;
+                        default:
+                            throw new IllegalArgumentException("Unsupported flavour: " + chronoFlavour);
+                    }
+                case CONTEMPORARY:
+                    switch (chronoFlavour) {
+                        case CLASSIC:
+                            return MODEL4;
+                        case CONTEMPORARY:
+                            return MODEL5;
+                        default:
+                            throw new IllegalArgumentException("Unsupported flavour: " + chronoFlavour);
+                    }
+                default:
+                    throw new IllegalArgumentException("Unsupported flavour: " + jakartaFlavour);
+            }
+		}
+
+	}
+
 }
