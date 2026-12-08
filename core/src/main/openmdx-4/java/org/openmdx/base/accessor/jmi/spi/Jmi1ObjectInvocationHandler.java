@@ -495,15 +495,16 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                         // Setters
                         else if (!operation && methodName.startsWith("set")) {
                             if ((args != null) && (args.length == 1)) {
-                                switch(ModelHelper.getMultiplicity(feature)){
-                                    case OPTIONAL: case SINGLE_VALUE: case STREAM:
+                                return switch (ModelHelper.getMultiplicity(feature)) {
+                                    case OPTIONAL, SINGLE_VALUE, STREAM -> {
                                         this.refDelegate.refSetValue(featureName, args[0]);
-                                        return null;
-                                    case LIST: case SET:
-                                        return setMultivalue((Collection) this.refDelegate.refGetValue(featureName), args[0]);
-                                    case MAP: case SPARSEARRAY:
-                                        return setMultivalue((Map)this.refDelegate.refGetValue(featureName), args[0]);
-                                }
+                                        yield null;
+                                    }
+                                    case LIST, SET ->
+                                        setMultivalue((Collection) this.refDelegate.refGetValue(featureName), args[0]);
+                                    case MAP, SPARSEARRAY ->
+                                        setMultivalue((Map) this.refDelegate.refGetValue(featureName), args[0]);
+                                };
                             }
                         }
                         // Adders with signature (boolean idIsPersistent, PrimitiveType qualifier, Object object)
@@ -666,42 +667,35 @@ public class Jmi1ObjectInvocationHandler implements InvocationHandler, Serializa
                                     return largeObject.getLength();
                             }
                         } else if ("refSetValue".equals(methodName) && args.length == 2) {
-                            switch (getFeatureMapper().getMultiplicity(args[0])) {
-                                case OPTIONAL:
-                                case SINGLE_VALUE:
-                                case STREAM:
-                                    return this.invokeCci(
+                            return switch (getFeatureMapper().getMultiplicity(args[0])) {
+                                case OPTIONAL, SINGLE_VALUE, STREAM -> this.invokeCci(
+                                    proxy,
+                                    getFeatureMapper().getMutator(args[0]),
+                                    new Object[]{args[1]},
+                                    this.refClass.getMarshaller(),
+                                    Kind.METHOD
+                                );
+                                case LIST, SET -> setMultivalue(
+                                    (Collection) this.invokeCci(
                                         proxy,
-                                        getFeatureMapper().getMutator(args[0]),
-                                        new Object[]{args[1]},
+                                        getFeatureMapper().getAccessor(args[0]),
+                                        null,
                                         this.refClass.getMarshaller(),
-                                        FeatureMapper.Kind.METHOD
-                                    );
-                                case LIST:
-                                case SET:
-                                    return setMultivalue(
-                                        (Collection) this.invokeCci(
-                                            proxy,
-                                            getFeatureMapper().getAccessor(args[0]),
-                                            null,
-                                            this.refClass.getMarshaller(),
-                                            FeatureMapper.Kind.METHOD
-                                        ),
-                                        args[1]
-                                    );
-                                case MAP:
-                                case SPARSEARRAY:
-                                    return setMultivalue(
-                                        (Map) this.invokeCci(
-                                            proxy,
-                                            getFeatureMapper().getAccessor(args[0]),
-                                            null,
-                                            this.refClass.getMarshaller(),
-                                            FeatureMapper.Kind.METHOD
-                                        ),
-                                        args[1]
-                                    );
-                            }
+                                        Kind.METHOD
+                                    ),
+                                    args[1]
+                                );
+                                case MAP, SPARSEARRAY -> setMultivalue(
+                                    (Map) this.invokeCci(
+                                        proxy,
+                                        getFeatureMapper().getAccessor(args[0]),
+                                        null,
+                                        this.refClass.getMarshaller(),
+                                        Kind.METHOD
+                                    ),
+                                    args[1]
+                                );
+                            };
                         } else if ("refInvokeOperation".equals(methodName) && args.length == 2) {
                             Object feature = args[0];
                             return this.invokeCci(

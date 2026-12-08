@@ -58,6 +58,7 @@ import jakarta.resource.cci.MappedRecord;
 #endif
 
 import org.openmdx.base.accessor.cci.SystemAttributes;
+import org.openmdx.base.resource.cci.Freezable;
 import org.openmdx.base.resource.spi.RestInteractionSpec;
 import org.openmdx.base.rest.cci.ObjectRecord;
 import org.openmdx.base.rest.cci.QueryRecord;
@@ -88,7 +89,7 @@ public class Model_2
         /**
          * Constructor
          * 
-         * @throws ResourceException
+         * @throws ResourceException in case of initiaization problems
          */
         @SuppressWarnings("synthetic-access")
         protected RestInteraction(RestConnection connection)
@@ -204,7 +205,13 @@ public class Model_2
          * This method adds the basic object's model features
          */
         private void complete(ObjectRecord object) {
-            completeNames(object);
+            if(isMutable(object)) {
+                completeNames(object);
+            }
+        }
+
+        private boolean isMutable(ObjectRecord object) {
+            return !(object instanceof Freezable) || !((Freezable) object).isImmutable();
         }
 
         /**
@@ -223,8 +230,7 @@ public class Model_2
         }
 
         @SuppressWarnings("unchecked")
-        private void complete(ResultRecord output)
-            throws ResourceException {
+        private void complete(ResultRecord output) {
             for (ObjectRecord object : (List<ObjectRecord>) output) {
                 complete(object);
             }
